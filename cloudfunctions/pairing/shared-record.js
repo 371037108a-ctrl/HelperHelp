@@ -23,6 +23,18 @@ async function handle({event,id,db,mine,optional}){
  const record={kind,householdId:house,helperId:row.helperId,title:task&&task.helperId===row.helperId?task.title:row.title,...names,date:row.date,time:task&&task.helperId===row.helperId?task.time:'',taskId:kind==='task'?row.id:row.taskId||'',helperName:(h.helpers||[]).find(x=>x.id===row.helperId)?.name||'Helper'};
  if(kind==='task')Object.assign(record,{employerName:(h.owners||[]).find(x=>x.id===row.createdBy)?.name||h.ownerName||'Employer',duration:row.duration,repeat:row.repeat});
  else Object.assign(record,{expenseId:row.id,amount:row.amount,category:row.category,payer:row.payer||record.helperName,description:row.title,descriptionEn:row.titleEn||'',descriptionZh:row.titleZh||row.zh||'',note:row.note||'',...Language.textFields(row,'note')});
+ const target=event.language;
+ const subject=task||row;
+ if(target==='id'||target==='en'&&subject.titleId===subject.title){
+  const translation=require('./task-translation');
+  const localized={date:row.date,title:record.title,titleId:subject.titleId,titleEn:record.titleEn,note:record.note};
+  const details=kind==='expense'?{date:row.date,title:record.description}:null;
+  await translation.localizeIndonesianTasks(details?[localized,details]:[localized],{db,houseId:house,dates:[row.date],target});
+  if(localized.titleId)record.titleId=localized.titleId;
+  if(localized.titleEn)record.titleEn=localized.titleEn;
+  if(localized.noteId)record.noteId=localized.noteId;
+  if(details?.titleId)record.descriptionId=details.titleId;
+ }
  return {ok:true,record};
 }
 module.exports={handle};
