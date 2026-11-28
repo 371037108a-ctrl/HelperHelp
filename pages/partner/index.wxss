@@ -1,0 +1,31 @@
+page{background:#f2f6ed;color:#193c30;font-family:system-ui,sans-serif}
+.partner-page{padding:28rpx 26rpx 64rpx}
+.partner-heading{background:#214838;color:#fff;border-radius:28rpx;padding:30rpx;position:relative;margin-bottom:20rpx}
+.partner-heading .partner-caption{color:#cfe4cb}
+.partner-title{font-size:43rpx;font-weight:750;margin-top:10rpx;padding-right:100rpx}
+.partner-month{position:absolute;right:26rpx;top:26rpx;padding:8rpx 16rpx;border-radius:50rpx;background:#41644d;color:#fff;font-size:25rpx}
+.partner-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10rpx;margin-bottom:18rpx}
+.partner-summary view{background:#e2edde;border-radius:18rpx;display:flex;flex-direction:column;padding:18rpx 14rpx;font-size:23rpx;color:#426653}
+.partner-summary text{font-size:36rpx;font-weight:700;color:#214837}
+.partner-panel{background:white;border:1rpx solid #dfe9dc;border-radius:22rpx;padding:23rpx;margin-bottom:18rpx}
+.partner-section-title{font-size:33rpx;font-weight:700;margin-bottom:17rpx}
+.partner-actions,.partner-toggle,.partner-link,.partner-invoice{display:flex;align-items:center;gap:8rpx;flex-wrap:wrap}
+.partner-link,.partner-invoice,.partner-toggle{justify-content:space-between}
+.partner-link,.partner-person,.partner-invoice{padding:12rpx 0;border-top:1rpx solid #e7ede4;font-size:25rpx}
+.partner-input{background:#f2f6ee;border:1rpx solid #dfe8d9;border-radius:12rpx;padding:13rpx 14rpx;margin:6rpx 0;font-size:26rpx;min-height:45rpx}
+.partner-actions .partner-input{flex:1}
+button.partner-light,button.partner-main{margin:4rpx 0;border:0;border-radius:30rpx;font-size:23rpx;font-weight:650;padding:3rpx 18rpx;line-height:2}
+button.partner-main{background:#baff46;color:#193e30}
+button.partner-light{background:#edf5e7;color:#284d3a}
+button.partner-light::after,button.partner-main::after{border:0}
+.partner-report{min-height:84rpx;display:grid;grid-template-columns:1.05fr .95fr 1fr 1fr;align-items:center;text-align:center;gap:6rpx;font-size:21rpx;border-bottom:1rpx solid #e7ede4}
+.partner-report.header{background:#e8f1e4;border-radius:10rpx;min-height:55rpx;font-size:20rpx;font-weight:650;margin-top:18rpx}
+.partner-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.partner-radar{width:90rpx;height:80rpx;margin:auto}
+.partner-level{border-radius:31rpx;background:#edf1ec;margin:auto;padding:5rpx 10rpx;font-size:20rpx}
+.partner-level.low{background:#e6f2de;color:#2a563a}
+.partner-level.medium{background:#fbefd0;color:#705722}
+.partner-level.high{background:#f7e0d8;color:#8c5042}
+.partner-caption,.partner-loading{font-size:23rpx;color:#547061;line-height:1.5}
+.partner-loading,.partner-error{text-align:center;padding:22rpx}
+.partner-error{background:#fff0e8;border-radius:20rpx;margin-bottom:15rpx;color:#723c32}

@@ -1,0 +1,17 @@
+node_modules/
+release/
+project.private.config.json
+.env
+.env.*
+*.pem
+*.key
+*.log
+cloudfunctions/pairing/report-access.json
+
+# Root-level development snapshots and one-off scripts
+/*.cjs
+/*.py
+/*.html
+/*-check.js
+/*-wxml.js
+/*-wxss.js

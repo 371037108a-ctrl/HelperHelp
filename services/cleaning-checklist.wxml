@@ -1,0 +1,74 @@
+<view wx:if="{{cleaningOpen}}" class="cleaning-mask" bindtap="closeCleaningChecklist">
+  <view class="cleaning-dialog" catchtap="noop">
+    <view class="cleaning-head">
+      <view class="cleaning-title-row"><text>{{lang === 'zh' ? '清潔清單' : 'Cleaning checklist'}}</text><button class="cleaning-close" bindtap="closeCleaningChecklist" aria-label="{{lang === 'zh' ? '關閉' : 'Close'}}">×</button></view>
+      <view class="cleaning-tabs">
+        <button wx:for="{{cleaningTabs}}" wx:key="id" class="{{cleaningPeriod === item.id ? 'is-active' : ''}}" data-period="{{item.id}}" disabled="{{cleaningBusy}}" bindtap="selectCleaningPeriod">{{lang === 'zh' ? item.zh : item.en}}</button>
+      </view>
+      <view wx:if="{{cleaningChecklist && !cleaningChecklist.preview}}" class="cleaning-progress">
+        <text class="cleaning-progress-date">{{cleaningPeriod === 'daily' ? cleaningChecklist.start : (lang === 'zh' ? '週日 20:00 截止' : 'Due Sun 20:00')}}</text>
+        <view class="cleaning-progress-main"><text class="cleaning-progress-count">{{cleaningChecklist.completed}}/{{cleaningChecklist.total}}</text><text>{{lang === 'zh' ? '已完成' : 'done'}}</text></view>
+        <image class="cleaning-progress-icon" src="/assets/icons/cleaning-bucket.svg" mode="aspectFit" aria-hidden="true"/>
+      </view>
+    </view>
+    <view class="cleaning-body">
+      <scroll-view scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}" class="cleaning-scroll">
+        <view class="cleaning-list {{cleaningOwner ? 'cleaning-list-owner' : ''}}">
+          <view wx:if="{{cleaningError}}" class="{{cleaningChecklist ? 'cleaning-message' : 'cleaning-load-state'}}" role="alert"><view>{{cleaningError}}</view><button wx:if="{{!cleaningChecklist}}" data-period="{{cleaningPeriod}}" bindtap="selectCleaningPeriod">{{lang === 'zh' ? '重試' : 'Retry'}}</button></view>
+          <view wx:if="{{!cleaningChecklist && !cleaningError}}" class="cleaning-load-state">{{lang === 'zh' ? '載入清單…' : 'Loading checklist…'}}</view>
+          <block wx:if="{{cleaningChecklist}}">
+            <view wx:if="{{cleaningOwner && !cleaningChecklist.preview && cleaningChecklist.items.length}}" class="cleaning-list-heading">
+              <view class="cleaning-heading-items">
+                <text>{{lang === 'zh' ? '勾選項目' : 'Select items'}}</text>
+                <text class="cleaning-sync-badge">{{lang === 'zh' ? '佣工端即刻同步' : 'Syncs to helper now'}}</text>
+              </view>
+              <text class="cleaning-heading-status">{{lang === 'zh' ? '佣工完成情況' : 'Helper progress'}}</text>
+            </view>
+            <button wx:for="{{cleaningChecklist.items}}" wx:key="id" class="cleaning-row {{(cleaningOwner ? item.assigned : item.done) ? 'is-checked' : ''}}" data-id="{{item.id}}" bindtap="toggleCleaningItem" disabled="{{cleaningBusy || (!cleaningChecklist.preview && !cleaningChecklist.canAssign)}}" aria-pressed="{{cleaningOwner ? item.assigned : item.done}}">
+              <view class="cleaning-row-items">
+                <view wx:if="{{cleaningOwner}}" class="cleaning-check {{item.assigned ? 'is-checked' : ''}}" aria-hidden="true">{{item.assigned ? '✓' : ''}}</view>
+                <view class="cleaning-copy"><text>{{item.zh}}</text><text wx:if="{{item.en}}" class="cleaning-subtitle">{{item.en}}</text></view>
+              </view>
+              <view wx:if="{{!cleaningChecklist.preview}}" class="cleaning-row-status">
+                <image class="cleaning-status {{item.done ? 'is-done' : 'is-pending'}}" src="{{item.done ? '/assets/icons/confirmation-check-b.svg' : '/assets/icons/confirmation-pending-b.svg'}}" mode="aspectFit" role="img" aria-label="{{item.done ? (lang === 'zh' ? cleaningChecklist.completionLabel : 'Done') : (lang === 'zh' ? '未完成' : 'Not done')}}"/>
+              </view>
+            </button>
+            <view wx:if="{{!cleaningChecklist.items.length}}" class="cleaning-message">{{lang === 'zh' ? '這個週期尚未安排清潔項目。' : 'No cleaning items assigned for this period.'}}</view>
+          </block>
+        </view>
+      </scroll-view>
+    </view>
+    <view wx:if="{{cleaningOwner && cleaningChecklist && !cleaningChecklist.preview && cleaningEditor !== 'item' && (cleaningChecklist.canAssign || cleaningTotal)}}" class="cleaning-footer">
+      <view class="cleaning-footer-actions">
+        <button wx:if="{{cleaningChecklist.canAssign}}" class="cleaning-add" disabled="{{cleaningBusy}}" bindtap="editCleaningItem">＋ {{lang === 'zh' ? '新增清潔項目' : 'Add a cleaning item'}}</button>
+        <button wx:if="{{cleaningTotal}}" class="cleaning-share" disabled="{{cleaningBusy}}" bindtap="prepareCleaningShare">{{lang === 'zh' ? '未完成轉發到微信' : 'Share unfinished on WeChat'}} ↗</button>
+      </view>
+    </view>
+  </view>
+</view>
+<view wx:if="{{cleaningEditor === 'item'}}" class="cleaning-mask cleaning-share-mask" bindtap="closeCleaningEditor">
+  <view class="cleaning-share-preview cleaning-item-modal" catchtap="noop">
+    <view class="cleaning-title-row"><text>{{lang === 'zh' ? '新增清潔項目' : 'Add a cleaning item'}}</text><button class="cleaning-close" bindtap="closeCleaningEditor" aria-label="{{lang === 'zh' ? '關閉' : 'Close'}}">×</button></view>
+    <view class="cleaning-input-label">{{lang === 'zh' ? '中文或英文' : 'Chinese or English'}}</view>
+    <input class="cleaning-item-input" maxlength="90" adjust-position="{{true}}" cursor-spacing="28" value="{{cleaningItemDraft}}" disabled="{{cleaningBusy}}" data-field="source" bindinput="inputCleaningItem" bindfocus="focusCleaningItemInput" bindblur="blurCleaningItemInput" placeholder="{{cleaningFocusedInput === 'source' ? '' : lang === 'zh' ? '輸入清潔項目' : 'Enter a cleaning item'}}"/>
+    <view wx:if="{{cleaningItemDraft}}" class="cleaning-item-translation">
+      <view class="cleaning-input-label">{{cleaningItemSourceZh ? (lang === 'zh' ? '英文翻譯' : 'English translation') : (lang === 'zh' ? '中文翻譯' : 'Chinese translation')}}</view>
+      <input class="cleaning-item-input" maxlength="{{cleaningItemSourceZh ? 90 : 60}}" adjust-position="{{true}}" cursor-spacing="28" value="{{cleaningItemTranslation}}" disabled="{{cleaningBusy}}" data-field="translation" bindinput="inputCleaningTranslation" bindfocus="focusCleaningItemInput" bindblur="blurCleaningItemInput" placeholder="{{cleaningFocusedInput === 'translation' ? '' : cleaningItemTranslating ? (lang === 'zh' ? '翻譯中…' : 'Translating…') : (lang === 'zh' ? '可編輯翻譯' : 'Edit translation')}}"/>
+    </view>
+    <view wx:if="{{cleaningItemProblem}}" class="cleaning-item-problem" role="alert">{{cleaningItemProblem}}</view>
+    <button class="cleaning-share" disabled="{{cleaningBusy || cleaningItemTranslating || !cleaningItemDraft || !cleaningItemTranslation}}" bindtap="saveCleaningItem">{{lang === 'zh' ? '加入清潔清單' : 'Add to checklist'}}</button>
+  </view>
+</view>
+<view wx:if="{{cleaningShare}}" class="cleaning-mask cleaning-share-mask" bindtap="closeCleaningShare">
+  <view class="cleaning-share-preview" catchtap="noop">
+    <view class="cleaning-title-row"><text>{{lang === 'zh' ? '微信轉發預覽' : 'WeChat share preview'}}</text><button class="cleaning-close" aria-label="{{lang === 'zh' ? '關閉' : 'Close'}}" bindtap="closeCleaningShare">×</button></view>
+    <image wx:if="{{cleaningShare.imageUrl}}" src="{{cleaningShare.imageUrl}}" class="cleaning-share-cover" mode="widthFix"/>
+    <block wx:else>
+      <view class="cleaning-share-result"><view class="cleaning-share-bilingual"><text>{{cleaningShare.titleZh}}</text><text>{{cleaningShare.titleEn}}</text></view><text class="cleaning-share-summary">{{cleaningShare.summary}}</text></view>
+      <scroll-view scroll-y="{{true}}" class="cleaning-share-pending">
+        <view wx:for="{{cleaningShare.pending}}" wx:key="id" class="cleaning-pending-row cleaning-share-bilingual"><text>{{item.zh}}</text><text wx:if="{{item.en}}" class="cleaning-subtitle">{{item.en}}</text></view>
+      </scroll-view>
+    </block>
+    <button class="cleaning-share" open-type="share" data-cleaning-share="true">{{lang === 'zh' ? '未完成轉發到微信' : 'Share unfinished on WeChat'}}</button>
+  </view>
+</view>

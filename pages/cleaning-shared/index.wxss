@@ -1,0 +1,16 @@
+page{background:#edf4e8;color:#173f30}
+.received-cleaning{padding:140rpx 32rpx 60rpx;max-width:780rpx;box-sizing:border-box;margin:0 auto}
+.received-brand{font-size:27rpx;font-weight:730;margin:0 0 19rpx}
+.received-brand text{font-size:23rpx;margin-left:8rpx;color:#537354;font-weight:500}
+.received-card{background:#fff;border:1rpx solid #dbe7d7;border-radius:27rpx;padding:22rpx}
+.received-hero{position:relative;background:#214a37;color:#fff;border-radius:20rpx;padding:22rpx;font-size:33rpx;font-weight:700}
+.received-hero>text{display:block;font-size:22rpx;font-weight:450;margin-top:7rpx;color:#e2f1df;overflow-wrap:anywhere}
+.received-hero image{position:absolute;bottom:9rpx;right:14rpx;width:110rpx;height:100rpx}
+.received-tally{font-size:49rpx;margin-top:16rpx}
+.received-tally text{font-size:24rpx;font-weight:500}
+.received-items{padding:16rpx 8rpx 3rpx}
+.received-heading{font-size:26rpx;font-weight:700}
+.received-item{font-size:24rpx;padding:11rpx 0;border-bottom:1rpx solid #eaf0e7;overflow-wrap:anywhere}
+.received-item-english{margin-left:10rpx;color:#537354}
+.received-home{margin-top:23rpx;border:0;border-radius:35rpx;background:#bdff32;color:#173f30;font-size:28rpx;font-weight:700}
+.received-home::after{border:0}

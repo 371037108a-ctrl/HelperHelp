@@ -1,0 +1,195 @@
+{
+  "daily": [
+    {
+      "id": "bed",
+      "zh": "整理床鋪",
+      "en": "Make the bed"
+    },
+    {
+      "id": "dishes",
+      "zh": "清洗餐具",
+      "en": "Wash the dishes"
+    },
+    {
+      "id": "laundry",
+      "zh": "清洗衣物",
+      "en": "Do the laundry"
+    },
+    {
+      "id": "iron",
+      "zh": "熨燙衣物",
+      "en": "Iron clothes"
+    },
+    {
+      "id": "sink",
+      "zh": "清潔水槽",
+      "en": "Clean the sink"
+    },
+    {
+      "id": "clutter",
+      "zh": "收好散落物品",
+      "en": "Put away clutter"
+    },
+    {
+      "id": "sweep",
+      "zh": "掃地",
+      "en": "Sweep the floors"
+    },
+    {
+      "id": "rubbish",
+      "zh": "清倒垃圾",
+      "en": "Take out the rubbish"
+    },
+    {
+      "id": "toys",
+      "zh": "收拾玩具",
+      "en": "Put away toys"
+    },
+    {
+      "id": "mop",
+      "zh": "拖地",
+      "en": "Mop the floors"
+    },
+    {
+      "id": "dust",
+      "zh": "擦拭桌面灰塵",
+      "en": "Dust surfaces"
+    }
+  ],
+  "weekly": [
+    {
+      "id": "sheets",
+      "zh": "更換床單",
+      "en": "Change the bedsheets"
+    },
+    {
+      "id": "vacuum",
+      "zh": "吸塵清理地毯與地墊",
+      "en": "Vacuum rugs and mats"
+    },
+    {
+      "id": "mop",
+      "zh": "重點拖洗地面",
+      "en": "Thoroughly mop the floors"
+    },
+    {
+      "id": "dust",
+      "zh": "清除家具灰塵",
+      "en": "Dust furniture"
+    },
+    {
+      "id": "kitchen",
+      "zh": "徹底清潔廚房",
+      "en": "Deep-clean the kitchen"
+    },
+    {
+      "id": "oven",
+      "zh": "清潔焗爐或微波爐",
+      "en": "Clean the oven or microwave"
+    },
+    {
+      "id": "appliances",
+      "zh": "擦拭電器表面",
+      "en": "Wipe appliance surfaces"
+    },
+    {
+      "id": "toilet",
+      "zh": "清潔座廁",
+      "en": "Clean the toilet"
+    },
+    {
+      "id": "shower",
+      "zh": "清洗淋浴區與浴缸",
+      "en": "Clean the shower and bathtub"
+    },
+    {
+      "id": "mirrors",
+      "zh": "擦亮鏡面",
+      "en": "Clean the mirrors"
+    }
+  ],
+  "monthly": [
+    {
+      "id": "fridge",
+      "zh": "清理雪櫃內部",
+      "en": "Clean inside the fridge"
+    },
+    {
+      "id": "doors",
+      "zh": "擦拭廚櫃外側",
+      "en": "Wipe kitchen cabinet doors"
+    },
+    {
+      "id": "windows",
+      "zh": "擦拭窗戶與門",
+      "en": "Wipe windows and doors"
+    },
+    {
+      "id": "cupboards",
+      "zh": "整理廚櫃物品",
+      "en": "Organise kitchen cupboards"
+    },
+    {
+      "id": "bins",
+      "zh": "清洗垃圾桶",
+      "en": "Wash the rubbish bins"
+    },
+    {
+      "id": "pillows",
+      "zh": "清洗枕頭與毛毯",
+      "en": "Wash pillows and blankets"
+    },
+    {
+      "id": "bathroom",
+      "zh": "清理浴室收納櫃",
+      "en": "Clean bathroom cupboards"
+    },
+    {
+      "id": "mats",
+      "zh": "清洗浴室地墊",
+      "en": "Wash bathroom mats"
+    }
+  ],
+  "yearly": [
+    {
+      "id": "surfaces",
+      "zh": "深度清潔室內表面",
+      "en": "Deep-clean indoor surfaces"
+    },
+    {
+      "id": "carpet",
+      "zh": "深層清潔地毯",
+      "en": "Deep-clean carpets"
+    },
+    {
+      "id": "storage",
+      "zh": "清理儲物區",
+      "en": "Clean storage areas"
+    },
+    {
+      "id": "freezer",
+      "zh": "徹底清潔雪櫃及冰格",
+      "en": "Deep-clean the fridge and freezer"
+    },
+    {
+      "id": "blinds",
+      "zh": "清洗百葉簾",
+      "en": "Wash the blinds"
+    },
+    {
+      "id": "shelves",
+      "zh": "清空並整理層架",
+      "en": "Empty and organise shelves"
+    },
+    {
+      "id": "aircon",
+      "zh": "安排冷氣清潔",
+      "en": "Arrange air-conditioner cleaning"
+    },
+    {
+      "id": "duvet",
+      "zh": "清洗羽絨被及厚毯",
+      "en": "Wash duvets and heavy blankets"
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "description": "Home / Work employer interactive prototype",
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "appid": "wx946d0734fd5f99fa",
+  "projectname": "HelperHelp-unified",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false,
+    "minifyWXML": true,
+    "minifyWXSS": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "web-prototype"
+      },
+      {
+        "type": "file",
+        "value": "employer-wcc.exe-check.js"
+      },
+      {
+        "type": "file",
+        "value": "employer-wcsc.exe-check.js"
+      },
+      {
+        "type": "file",
+        "value": "employer-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "employer-wxss-check.js"
+      },
+      {
+        "type": "file",
+        "value": "entry-check.js"
+      },
+      {
+        "type": "file",
+        "value": "entry-css-check.js"
+      },
+      {
+        "type": "file",
+        "value": "entry-wcc.exe-check.js"
+      },
+      {
+        "type": "file",
+        "value": "entry-wcsc.exe-check.js"
+      },
+      {
+        "type": "file",
+        "value": "helper-wcc.exe-check.js"
+      },
+      {
+        "type": "file",
+        "value": "helper-wcsc.exe-check.js"
+      },
+      {
+        "type": "file",
+        "value": "helper-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "helper-wxss-check.js"
+      },
+      {
+        "type": "file",
+        "value": "startup-check.js"
+      },
+      {
+        "type": "file",
+        "value": "startup-css-check.js"
+      },
+      {
+        "type": "file",
+        "value": "speech-plugin.config.json"
+      },
+      {
+        "type": "folder",
+        "value": "release"
+      },
+      {
+        "type": "folder",
+        "value": "assets/gift-originals"
+      },
+      {
+        "type": "folder",
+        "value": "assets/invite-originals"
+      },
+      {
+        "type": "folder",
+        "value": "assets/status-options"
+      },
+      {
+        "type": "folder",
+        "value": "brand"
+      },
+      {
+        "type": "folder",
+        "value": ".git"
+      },
+      {
+        "type": "file",
+        "value": "add-expense-share.cjs"
+      },
+      {
+        "type": "file",
+        "value": "adjust-role-spacing.cjs"
+      },
+      {
+        "type": "file",
+        "value": "brand-build.cjs"
+      },
+      {
+        "type": "file",
+        "value": "build-photo-roles.cjs"
+      },
+      {
+        "type": "file",
+        "value": "build-shared-record.cjs"
+      },
+      {
+        "type": "file",
+        "value": "center-helper-join-copy.cjs"
+      },
+      {
+        "type": "file",
+        "value": "check-expense-share.cjs"
+      },
+      {
+        "type": "file",
+        "value": "check-onboarding.cjs"
+      },
+      {
+        "type": "file",
+        "value": "check-photo-roles.cjs"
+      },
+      {
+        "type": "file",
+        "value": "check-role-invites.cjs"
+      },
+      {
+        "type": "file",
+        "value": "connection-prompt-current.cjs"
+      },
+      {
+        "type": "file",
+        "value": "connection-prompt-modal.cjs"
+      },
+      {
+        "type": "file",
+        "value": "empty-household-invite.cjs"
+      },
+      {
+        "type": "file",
+        "value": "fix-invite-hint-sequence.cjs"
+      },
+      {
+        "type": "file",
+        "value": "fix-package-size.cjs"
+      },
+      {
+        "type": "file",
+        "value": "helper-join-before-tour.cjs"
+      },
+      {
+        "type": "file",
+        "value": "helper-join-current-project.cjs"
+      },
+      {
+        "type": "file",
+        "value": "helper-join-reset-tour.cjs"
+      },
+      {
+        "type": "file",
+        "value": "hint-sequence-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "hint-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "invite-persistent-hints.cjs"
+      },
+      {
+        "type": "file",
+        "value": "lock-helper-after-tour.cjs"
+      },
+      {
+        "type": "file",
+        "value": "onboarding-next-step.cjs"
+      },
+      {
+        "type": "file",
+        "value": "owner-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "owner-wxss-check.js"
+      },
+      {
+        "type": "file",
+        "value": "persistent-invite-current.cjs"
+      },
+      {
+        "type": "file",
+        "value": "prompt-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "refine-photo-roles.cjs"
+      },
+      {
+        "type": "file",
+        "value": "remove-helper-me-copy.cjs"
+      },
+      {
+        "type": "file",
+        "value": "repro-native-owner.cjs"
+      },
+      {
+        "type": "file",
+        "value": "repro-owner-blank.cjs"
+      },
+      {
+        "type": "file",
+        "value": "required-task-fields.cjs"
+      },
+      {
+        "type": "file",
+        "value": "restore-onboarding.cjs"
+      },
+      {
+        "type": "file",
+        "value": "restrict-invite-roles.cjs"
+      },
+      {
+        "type": "file",
+        "value": "select-day-role.cjs"
+      },
+      {
+        "type": "file",
+        "value": "select-invite-hint-a.cjs"
+      },
+      {
+        "type": "file",
+        "value": "share-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "simplify-expense-context.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-connection-prompt.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-empty-households.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-helper-join-gate.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-helper-locked-join.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-invite-sequence.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-onboarding-next-step.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-required-task-fields.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-save-share-flow.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-tour-first.cjs"
+      },
+      {
+        "type": "file",
+        "value": "tour-before-connection-current.cjs"
+      },
+      {
+        "type": "file",
+        "value": "tour-before-connection.cjs"
+      },
+      {
+        "type": "file",
+        "value": "tour-first-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "unify-save-share.cjs"
+      },
+      {
+        "type": "file",
+        "value": "verify-photo-motion.cjs"
+      },
+      {
+        "type": "file",
+        "value": "语音接入说明.html"
+      },
+      {
+        "type": "folder",
+        "value": "assets/fonts"
+      },
+      {
+        "type": "file",
+        "value": "build-daily-board-options.cjs"
+      },
+      {
+        "type": "file",
+        "value": "render-daily-board.cjs"
+      },
+      {
+        "type": "file",
+        "value": "daily-board-designs.json"
+      },
+      {
+        "type": "file",
+        "value": "build-daily-board-extra.cjs"
+      },
+      {
+        "type": "file",
+        "value": "render-daily-board-extra.cjs"
+      },
+      {
+        "type": "file",
+        "value": "build-daily-timelines.cjs"
+      },
+      {
+        "type": "file",
+        "value": "render-daily-timelines.cjs"
+      },
+      {
+        "type": "file",
+        "value": "join-approval-client.cjs"
+      },
+      {
+        "type": "file",
+        "value": "join-approval-cloud.cjs"
+      },
+      {
+        "type": "file",
+        "value": "join-approval-unified.cjs"
+      },
+      {
+        "type": "file",
+        "value": "join-approval-web.cjs"
+      },
+      {
+        "type": "file",
+        "value": "align-tour-highlights.cjs"
+      },
+      {
+        "type": "file",
+        "value": "approval-finalize.cjs"
+      },
+      {
+        "type": "file",
+        "value": "approval-release-notes.cjs"
+      },
+      {
+        "type": "file",
+        "value": "approval-wxml-check.js"
+      },
+      {
+        "type": "file",
+        "value": "copy-invite-share-current.cjs"
+      },
+      {
+        "type": "file",
+        "value": "copy-invite-share-prompt.cjs"
+      },
+      {
+        "type": "file",
+        "value": "finish-employer-name.cjs"
+      },
+      {
+        "type": "file",
+        "value": "multi-employer-current.cjs"
+      },
+      {
+        "type": "file",
+        "value": "multi-employer-unified.cjs"
+      },
+      {
+        "type": "file",
+        "value": "multi-employer-web.cjs"
+      },
+      {
+        "type": "file",
+        "value": "remove-replay-introduction.cjs"
+      },
+      {
+        "type": "file",
+        "value": "repair-test-approval.cjs"
+      },
+      {
+        "type": "file",
+        "value": "select-daily-board-f.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-approval-service.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-copy-invite-share.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-multi-employer.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-tour-alignment.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-unfinished-invite.cjs"
+      },
+      {
+        "type": "file",
+        "value": "unfinished-invite-hint.cjs"
+      },
+      {
+        "type": "file",
+        "value": "verify-package-budget.cjs"
+      },
+      {
+        "type": "folder",
+        "value": "cloudfunctions"
+      },
+      {
+        "type": "file",
+        "value": "cloud-state-ui.cjs"
+      },
+      {
+        "type": "file",
+        "value": "configure-cloud-environment.cjs"
+      },
+      {
+        "type": "file",
+        "value": "connect-cloud-pairing.cjs"
+      },
+      {
+        "type": "file",
+        "value": "copy-share-check.js"
+      },
+      {
+        "type": "file",
+        "value": "daily-report-check.js"
+      },
+      {
+        "type": "file",
+        "value": "multi-employer-check.js"
+      },
+      {
+        "type": "file",
+        "value": "repair-join-handler.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-approval-client.cjs"
+      },
+      {
+        "type": "folder",
+        "value": "employer/pages/daily-report"
+      },
+      {
+        "type": "folder",
+        "value": "employer/assets/daily-report"
+      },
+      {
+        "type": "file",
+        "value": "cloud-adapter-fix.cjs"
+      },
+      {
+        "type": "file",
+        "value": "cloud-ui-check.js"
+      },
+      {
+        "type": "file",
+        "value": "fix-cloud-identity-check.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-cloud-adapter.cjs"
+      },
+      {
+        "type": "file",
+        "value": "test-cloud-identity.cjs"
+      },
+      {
+        "type": "file",
+        "value": "assets/loading-options/loading-b.gif"
+      },
+      {
+        "type": "file",
+        "value": "assets/loading-options/loading-c.gif"
+      },
+      {
+        "type": "file",
+        "value": "assets/loading-options/loading-a.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/loading-options/loading-b.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/loading-options/loading-c.svg"
+      },
+      {
+        "type": "file",
+        "value": "clean-helper-exit-style.py"
+      }
+    ]
+  },
+  "cloudfunctionRoot": "cloudfunctions/",
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
+}

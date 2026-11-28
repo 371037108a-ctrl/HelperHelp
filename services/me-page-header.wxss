@@ -1,0 +1,16 @@
+
+/* Keep page headings in flow so the shared green can end before the first card. */
+.app.me-green-header.me-green-header .system-safe,
+.app.me-green-header.me-green-header .topbar{background:#e2eed9;margin-bottom:0;border-bottom:0}
+.app.me-green-header:not(.me-green-title-route) .topbar{border-radius:0 0 24rpx 24rpx;padding-bottom:14rpx}
+.app.me-green-header.me-green-title-route .topbar{border-radius:0}
+.app.me-green-header .me-green-title-band{box-sizing:border-box;flex:none;width:100%;min-width:0;padding:9rpx 36rpx 20rpx;background:#e2eed9;border-radius:0 0 24rpx 24rpx}
+.app.me-green-header .me-green-title-band .page-title,
+.app.me-green-header .me-green-title-band .connections-title-row,
+.app.me-green-header .me-green-title-band .expense-summary-heading{margin:0}
+.app.me-green-header.me-green-title-route:not(.routine-page) .page-content{padding-top:22rpx}
+.app.me-green-header.me-green-title-route .guide-fixed-page{padding-top:22rpx}
+.app.me-green-header .guide-fixed-page .guide-section{margin-bottom:16rpx}
+.app.me-green-header .guide-heading.handbook-feature-heading{background:#ddedce;border:1rpx solid #cce0bd}
+.app.me-green-header .guide-heading.handbook-feature-heading .strong{color:#204c35}
+.app.me-green-header .guide-heading.handbook-feature-heading .field-hint{color:#45664d}

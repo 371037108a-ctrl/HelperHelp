@@ -1,0 +1,17 @@
+<view class="received-record-page" style="padding-top:{{receivedTop}}px;" bindtap="enter">
+ <view class="received-record-header"><view class="received-record-brand"><image src="/assets/icons/home.png"/><text>幫手幫 HelperHelp</text></view><button class="received-record-close" catchtap="enter" aria-label="{{lang === 'zh' ? '關閉' : 'Close'}}" size="mini">×</button></view>
+ <view class="received-record-stage" wx:if="{{valid}}"><scroll-view class="received-record-card" scroll-y="{{true}}" style="height:{{receivedCardHeight}}px;max-height:{{receivedCardHeight}}px;" show-scrollbar="{{false}}"><view class="received-record-content">
+  <view class="received-record-status"><image class="confirmation-icon confirmation-check received-record-check" src="/assets/icons/confirmation-check-b.svg" mode="aspectFit" aria-hidden="true"/><text>{{lang === 'zh' ? '已接收' : 'Received'}}</text></view>
+  <view class="received-record-title">{{receipt.expense ? (lang === 'zh' ? '花費記錄' : 'Expense record') : (lang === 'zh' ? '待辦事項' : 'To-do')}}</view>
+  <view class="received-record-source" wx:if="{{receipt.sender || receipt.recipient}}"><text>{{receipt.sender}}</text><text class="received-record-arrow" wx:if="{{receipt.sender && receipt.recipient}}">→</text><text>{{receipt.recipient}}</text></view>
+  <view class="received-record-money" wx:if="{{receipt.expense}}"><view class="received-record-label">花費 / Expense</view><view class="received-record-amount"><text>HK$</text><text class="received-record-number {{receipt.moneyCompact ? 'received-record-number-compact' : ''}}">{{receipt.money}}</text></view></view>
+  <view class="received-record-field received-record-subject"><view class="received-record-label">待辦 / To-do</view><view class="received-record-value {{receipt.expense ? '' : 'received-record-task-name'}}">{{receipt.en}} / {{receipt.zh}}</view></view>
+  <view class="received-record-field"><view class="received-record-label">時間 / Time</view><view class="received-record-value">{{receipt.timeText}}</view></view>
+  <view class="received-record-field" wx:if="{{!receipt.expense && receipt.durationText}}"><view class="received-record-label">時長 / Duration</view><view class="received-record-value">{{receipt.durationText}}</view></view>
+  <view class="received-record-field" wx:if="{{!receipt.expense && receipt.repeatText}}"><view class="received-record-label">重複 / Repeat</view><view class="received-record-value">{{receipt.repeatText}}</view></view>
+  <view class="received-record-field" wx:if="{{receipt.expense && (receipt.details || receipt.note)}}"><view class="received-record-label">明細 / Details</view><view class="received-record-value" wx:if="{{receipt.details}}">{{receipt.details}}</view><view class="received-record-value" wx:if="{{receipt.note}}">{{receipt.note}}</view></view>
+  <view class="received-record-stamp" wx:if="{{receipt.expense ? receipt.payer : receipt.assigned}}">{{receipt.expense ? (lang === 'zh' ? receipt.payer + ' 墊付' : 'Paid by ' + receipt.payer) : (lang === 'zh' ? '指派給 ' + receipt.assigned : 'Assigned to ' + receipt.assigned)}}</view>
+ </view></scroll-view></view>
+ <view class="received-record-invalid" wx:else=""><view class="received-record-title">{{checking ? (lang === 'zh' ? '正在載入記錄' : 'Loading record') : (lang === 'zh' ? '無法開啟此記錄' : 'Unable to open this record')}}</view><view wx:if="{{!checking}}" class="received-record-label">{{lang === 'zh' ? '點擊返回家庭' : 'Tap to return home'}}</view></view>
+ <view class="received-record-foot">幫手幫 HelperHelp</view>
+</view>

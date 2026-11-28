@@ -1,0 +1,5 @@
+
+/* Secondary-page back actions share the system capsule row. */
+.system-safe{position:relative;overflow:visible;z-index:12}
+.app .system-back{position:absolute;left:calc(var(--rpx) * 36);right:auto;width:auto;min-height:0;max-width:55%;margin:0;padding:0 calc(var(--rpx) * 16) 0 0;display:flex;align-items:center;justify-content:flex-start;gap:calc(var(--rpx) * 8);font-size:calc(var(--rpx) * 27);line-height:1.2;background:transparent;border-radius:calc(var(--rpx) * 12);color:#163c2c;box-sizing:border-box}
+.app .system-back img{width:calc(var(--rpx) * 34);height:calc(var(--rpx) * 34);margin:0}

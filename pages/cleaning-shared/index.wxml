@@ -1,0 +1,18 @@
+<view class="received-cleaning">
+ <view class="received-brand">幫手幫 <text>HelperHelp</text></view>
+ <view wx:if="{{loading}}" class="received-card">{{zh ? '載入清潔進度…' : 'Loading cleaning progress…'}}</view>
+ <view wx:elif="{{report}}" class="received-card">
+   <view class="received-hero">
+     <view>{{report.periodLabel}}{{zh ? '清潔進度' : ' cleaning progress'}}</view>
+     <text>{{report.householdName}} · {{report.helperName}} · {{report.start}}</text>
+     <view class="received-tally">{{report.completed}} / {{report.total}} <text>{{zh ? '已完成' : 'done'}}</text></view>
+     <image src="/assets/icons/cleaning-bucket.svg" mode="aspectFit" aria-hidden="true"/>
+   </view>
+   <view class="received-items">
+    <view class="received-heading">{{report.pending.length ? (zh ? '未完成事項' : 'Outstanding items') : (zh ? '已全部完成' : 'All items done')}}</view>
+    <view wx:for="{{report.pending}}" wx:key="id" class="received-item"><text>{{item.zh}}</text><text wx:if="{{item.en}}" class="received-item-english">{{item.en}}</text></view>
+   </view>
+ </view>
+ <view wx:else class="received-card">{{zh ? '清潔進度已失效，或你沒有查看權限。' : 'This cleaning summary has expired or is unavailable to you.'}}</view>
+ <button class="received-home" bindtap="goHome">{{zh ? '返回今日' : 'Back to Today'}}</button>
+</view>

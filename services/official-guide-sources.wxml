@@ -1,0 +1,10 @@
+<view wx:if="{{section.sources.length}}" class="guide-sources">
+  <view class="guide-source-heading">{{lang === 'zh' ? '官方資料' : 'Official sources'}}</view>
+  <view wx:for="{{section.sources}}" wx:key="url" class="guide-source-row">
+    <text class="guide-source-name">{{item.name}}</text>
+    <button class="guide-source-copy" data-url="{{item.url}}" bindtap="guideSource" aria-label="{{(lang === 'zh' ? '複製連結' : 'Copy link') + ' · ' + item.name}}">
+      <image src="/assets/icons/copy.png" mode="aspectFit" aria-hidden="true"/>
+      <text>{{lang === 'zh' ? '複製連結' : 'Copy link'}}</text>
+    </button>
+  </view>
+</view>

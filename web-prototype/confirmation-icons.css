@@ -1,0 +1,38 @@
+/* Daily controls: B flat circular icons. Large outcome marks: D candy SVGs. */
+.confirmation-icon{display:inline-block;flex:none;width:calc(var(--rpx,.5px) * 40);height:calc(var(--rpx,.5px) * 40);vertical-align:middle;object-fit:contain;filter:none!important;}
+.confirmation-inline{width:calc(var(--rpx,.5px) * 30);height:calc(var(--rpx,.5px) * 30);margin:0 calc(var(--rpx,.5px) * 4);vertical-align:middle;}
+.confirmation-inline-label,.creative-all-done{display:inline-flex;align-items:center;gap:calc(var(--rpx,.5px) * 6);}
+.app .invite-hint-arrow.confirmation-icon{width:calc(var(--rpx,.5px) * 40);height:calc(var(--rpx,.5px) * 40);font-size:0;}
+.role .arrow.confirmation-icon{width:calc(var(--rpx,.5px) * 44);height:calc(var(--rpx,.5px) * 44);}
+
+
+
+
+
+.expense-card-check.confirmation-icon,.received-record-check.confirmation-icon{width:calc(var(--rpx,.5px) * 40)!important;height:calc(var(--rpx,.5px) * 40)!important;background:transparent!important;border-radius:50%!important;}
+
+
+
+
+.app .handbook-bookmark{background:transparent!important;}
+.app .handbook-bookmark .confirmation-icon{width:calc(var(--rpx,.5px) * 56);height:calc(var(--rpx,.5px) * 56);}
+.member-review-result-mark,.member-review-result-mark.is-rejected{background:transparent!important;}
+.member-review-result-mark .confirmation-icon{width:calc(var(--rpx,.5px) * 128);height:calc(var(--rpx,.5px) * 128);}
+.app .household-choice .small-icon{width:calc(var(--rpx,.5px) * 36)!important;height:calc(var(--rpx,.5px) * 36)!important;}
+
+
+
+
+/* Menu symbols join the B circle system; bottom navigation retains its established treatment. */
+.app .menu-item>img:first-child{box-sizing:border-box;flex:none;width:calc(var(--rpx,.5px) * 52)!important;height:calc(var(--rpx,.5px) * 52)!important;padding:calc(var(--rpx,.5px) * 8);border-radius:50%;background:#EEF5E5;object-fit:contain;}
+.app .timeline-icon{border-radius:50%;background:#F0F5EA;}
+
+.app .expense-summary-entry .expense-currency-icon{width:calc(var(--rpx,.5px) * 52)!important;height:calc(var(--rpx,.5px) * 52)!important;margin-right:0!important;border-radius:50%!important;background:#EEF5E5!important;font-size:calc(var(--rpx,.5px) * 32);font-weight:550;}
+
+/* Single-image B controls: no legacy frame, border-drawn tick, or duplicate child. */
+.app .task-completion-icon{display:block;flex:none;width:calc(var(--rpx,.5px) * 48);height:calc(var(--rpx,.5px) * 48);object-fit:contain;}
+.app .handbook-selection-icon,.app .task-flexible-icon{display:block;flex:none;width:calc(var(--rpx,.5px) * 44);height:calc(var(--rpx,.5px) * 44);object-fit:contain;}
+.app .handbook-selection-icon{margin-top:calc(var(--rpx,.5px) * 2);}
+.app .empty-demo-completion{display:block;flex:none;width:calc(var(--rpx,.5px) * 38);height:calc(var(--rpx,.5px) * 38);margin-top:calc(var(--rpx,.5px) * 10);object-fit:contain;}
+
+

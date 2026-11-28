@@ -1,0 +1,7 @@
+/* Shared sizing for primary expense actions and destructive full-width actions. */
+.app button.standard-action.standard-action.standard-action{display:flex;align-items:center;justify-content:center;gap:20rpx;box-sizing:border-box;width:100%;min-height:84rpx;height:auto;padding:18rpx 24rpx;border:0;border-radius:44rpx;font-family:inherit;font-size:28rpx;font-weight:600;line-height:1.4;text-align:center;text-decoration:none;white-space:normal}
+.app button.standard-action.standard-action.standard-action image{width:42rpx;height:42rpx;flex-shrink:0}
+.app button.danger-action.danger-action.danger-action{background:#b65b58;background-color:#b65b58;color:#fff;box-shadow:none}
+.app button.danger-action.danger-action.danger-action .menu-copy{color:inherit;font:inherit;flex:none;text-align:center}
+.app button.standard-action.standard-action.standard-action::after{border:0}
+.app button.receipt-remove{background:#b65b58;color:#fff;font-family:inherit;font-weight:600}

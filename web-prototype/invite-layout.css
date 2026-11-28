@@ -1,0 +1,24 @@
+.phone{container-name:invite-phone;container-type:size}
+/* Invitation fills the available page while preserving comfortable spacing. */
+.invite-page{height:100%;min-height:100%;display:flex;flex-direction:column;padding-top:calc(var(--rpx) * 14);padding-bottom:calc(var(--rpx) * 28);box-sizing:border-box}
+.invite-page>div,.invite-page>button{flex-shrink:0}
+.invite-page .tabs{margin-top:calc(var(--rpx) * 8);margin-bottom:calc(var(--rpx) * 24)}
+.invite-page .sub-title{font-size:calc(var(--rpx) * 54);line-height:1.16;margin-bottom:calc(var(--rpx) * 14);letter-spacing:calc(var(--rpx) * -1.5)}
+.invite-page .intro{font-size:calc(var(--rpx) * 28);line-height:1.35;margin-bottom:calc(var(--rpx) * 12);overflow-wrap:anywhere}
+.invite-page .invitation-art{flex:1 1 auto;min-height:calc(var(--rpx) * 210);max-height:calc(var(--rpx) * 360);padding:calc(var(--rpx) * 20) calc(var(--rpx) * 24);gap:calc(var(--rpx) * 12);margin:calc(var(--rpx) * 14) 0 calc(var(--rpx) * 24);font-size:calc(var(--rpx) * 23);line-height:1.4}
+.invite-page .invitation-art .invitation-picture{width:calc(var(--rpx) * 184);height:calc(var(--rpx) * 154);margin:0;max-height:70%;flex-shrink:1;min-height:calc(var(--rpx) * 88)}
+.invite-page .label{font-size:calc(var(--rpx) * 27);margin-bottom:calc(var(--rpx) * 10)}
+.app .invite-page .invite-code{min-height:calc(var(--rpx) * 96);padding:calc(var(--rpx) * 18) calc(var(--rpx) * 24);font-size:calc(var(--rpx) * 42);line-height:1.2}
+.invite-page .footnote{font-size:calc(var(--rpx) * 24);line-height:1.45;margin:calc(var(--rpx) * 18) 0}
+.app .invite-page .primary,.app .invite-page .secondary{min-height:calc(var(--rpx) * 88);padding:calc(var(--rpx) * 18) calc(var(--rpx) * 24);font-size:calc(var(--rpx) * 29);line-height:1.25}
+.app .invite-page .secondary{margin-top:calc(var(--rpx) * 20)}
+.invite-page .invite-final-note{margin:calc(var(--rpx) * 20) calc(var(--rpx) * 8) 0;white-space:normal;overflow-wrap:anywhere}
+@container invite-phone (max-height:700px){
+.invite-page{padding-top:calc(var(--rpx) * 8);padding-bottom:calc(var(--rpx) * 20)}
+.invite-page .tabs{margin-bottom:calc(var(--rpx) * 16)}
+.invite-page .sub-title{font-size:calc(var(--rpx) * 50);margin-bottom:calc(var(--rpx) * 10)}
+.invite-page .invitation-art{min-height:calc(var(--rpx) * 180);padding:calc(var(--rpx) * 14) calc(var(--rpx) * 24);gap:calc(var(--rpx) * 8);margin:calc(var(--rpx) * 10) 0 calc(var(--rpx) * 18)}
+.invite-page .footnote{margin:calc(var(--rpx) * 12) 0}
+.app .invite-page .secondary{margin-top:calc(var(--rpx) * 16)}
+.invite-page .invite-final-note{margin-top:calc(var(--rpx) * 16)}
+}

@@ -1,0 +1,28 @@
+{
+  "pages": [
+    "pages/entry/index",
+    "pages/shared/index",
+    "pages/cleaning-shared/index",
+    "pages/partner/index"
+  ],
+  "subpackages": [
+    {
+      "root": "employer",
+      "pages": [
+        "pages/home/home"
+      ]
+    },
+    {
+      "root": "helper",
+      "pages": [
+        "pages/home/home"
+      ]
+    }
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#ffffff"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

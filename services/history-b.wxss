@@ -1,0 +1,123 @@
+/* Month calendar and daily records */
+.app.history-b-app .topbar{justify-content:flex-start;gap:12rpx}
+.app.history-b-app .topbar .house-pill{margin-right:0;min-width:0;max-width:49%;gap:10rpx}
+.app.history-b-app .topbar .house-pill>text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app.history-b-app .topbar .language{margin-left:auto;flex:none}
+.history-helper-picker{min-width:0;max-width:27%;font-size:23rpx}
+.history-helper-picker>view{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:11rpx 16rpx;border:1rpx solid #a7bd9b;border-radius:32rpx;background:#eff5e8;color:#214e3b}
+.app .history-b .calendar{margin:0 0 23rpx;padding:24rpx 18rpx 19rpx;border:0;border-radius:38rpx;background:#f1f6eb}
+.app .history-b .month-row{display:flex;justify-content:flex-start;align-items:center;gap:10rpx;padding:4rpx 5rpx 20rpx;font-size:35rpx;font-weight:700}
+.app .history-b .month-row .history-month-label{order:-2;flex:1}
+.app .history-b button.history-today-button{order:-1;flex:none;width:auto;min-width:0;height:40rpx;min-height:40rpx;margin:0;padding:0 12rpx;border-radius:20rpx;background:#bdff32;color:#173f30;font-size:19rpx;line-height:1;font-weight:600;white-space:nowrap}
+.app .history-b .month-row .icon-button{width:48rpx;height:48rpx;min-width:48rpx;border-radius:50%;background:#fff}
+.app .history-b .month-row .icon-button image{width:24rpx;height:24rpx}
+.app .history-b .calendar-day{position:relative;justify-self:center;width:56rpx;height:56rpx;min-height:56rpx;border-radius:50%;font-size:24rpx}
+.app .history-b .calendar-day.selected{color:#173f30;background:#bdff32;font-weight:650}
+.app .history-b .calendar-day.weekend:not(.selected){color:#687e63}
+.app .history-b .calendar-day .date-dot{bottom:4rpx;background:#6a9354}
+.history-tiles{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.17fr);gap:17rpx;margin-bottom:26rpx}
+.app .history-tiles button.history-tile{position:relative;width:100%;min-width:0;min-height:202rpx;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:15rpx;padding:24rpx 20rpx 24rpx;box-sizing:border-box;overflow:hidden;border:1rpx solid #d9e5d3;border-radius:30rpx;background:#fff;color:#173f30}
+.app .history-tiles button.history-tile.is-selected{background:#bdff32;border-color:#bdff32}
+.history-expense-tile{position:relative;min-width:0}
+.history-tile-label,.history-tile-value{position:relative;z-index:1}
+.history-tile-label{min-height:42rpx;display:flex;align-items:center;font-size:23rpx;font-weight:650}
+.history-tile-value{font-size:39rpx;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.history-tile-value>text{font-size:19rpx;font-weight:450}
+.app .history-tile .history-tile-art{position:absolute;right:0;bottom:0;width:150rpx;height:112rpx;opacity:.78;pointer-events:none}
+.app .history-tile.is-selected .history-tile-art{opacity:1}
+.app .history-tiles .history-reimburse-button{position:absolute;right:12rpx;top:20rpx;z-index:2;min-height:46rpx;padding:7rpx 12rpx;border-radius:28rpx;gap:5rpx;background:#214e3b;color:#fff;font-size:21rpx;font-weight:600}
+.app .history-expense-tile .history-tile-label{max-width:60%}
+.history-panel{margin:0 0 18rpx}
+.app .history-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14rpx;width:100%;padding:8rpx 2rpx 18rpx;font-size:29rpx;font-weight:650;color:#173f30}
+.history-heading-meta{display:flex;align-items:center;gap:7rpx;font-size:20rpx;font-weight:400;color:#637b5d}
+.history-heading-meta .is-closed{transform:rotate(-90deg)}
+.app .history-work-list button.history-task{position:relative;gap:12rpx;display:grid;grid-template-columns:65rpx 34rpx minmax(0,1fr);align-items:start;text-align:left;width:100%;margin:0;padding:0 0 14rpx;background:transparent;isolation:isolate}
+.history-task:not(:last-child)::before{content:'';position:absolute;top:24rpx;bottom:-3rpx;left:93rpx;width:1rpx;background:#d7e2d1;z-index:-1}
+.history-time{font-size:20rpx;color:#5e775c;padding-top:22rpx}
+.app .history-task .history-timeline-dot{width:31rpx;height:31rpx;margin-top:17rpx;background:#fff;border-radius:50%}
+.history-task-card,.app .history-expense-group .history-expense-row{min-width:0;box-sizing:border-box;border:1rpx solid #dfebdc;border-radius:22rpx;background:#fff}
+.history-task-card{padding:19rpx 20rpx}
+.history-task-title{display:flex;justify-content:space-between;align-items:flex-start;gap:11rpx}
+.history-record-name{min-width:0;color:#173f30;font-size:27rpx;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.history-state,.history-expense-status{display:inline-flex;align-items:center;flex:none;max-width:100%;box-sizing:border-box;padding:5rpx 10rpx;border-radius:20rpx;background:#f8efdc;color:#745526;font-size:19rpx;font-weight:650;line-height:1.3;white-space:nowrap}
+.history-state.is-done,.history-expense-status.is-paid{background:#e6f1e2;color:#315e43}
+.history-task-correction,.history-muted{display:block;color:#57715a;font-size:21rpx;font-weight:400;line-height:1.45}
+.history-task-correction{margin-top:6rpx}
+.history-task-note{display:block;margin-top:12rpx;padding:11rpx 13rpx;border-left:3rpx solid #aac6a2;border-radius:0 12rpx 12rpx 0;background:#f3f7f0;color:#3e5946;font-size:23rpx;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.history-linked-expense{display:flex;justify-content:space-between;align-items:baseline;gap:12rpx;margin-top:14rpx;padding:12rpx 0 0;border-top:1rpx solid #e4ede1;color:#4b6651;font-size:21rpx;line-height:1.35}
+.history-record-amount{flex:none;color:#214e3b;font-size:25rpx;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.history-expenses{padding:18rpx 20rpx 20rpx;border:1rpx solid #e3ebdf;border-radius:25rpx;background:#f6f9f4}
+.history-expenses .history-panel-heading{padding-bottom:13rpx}
+.history-expenses .history-heading-meta{padding:5rpx 10rpx;border-radius:18rpx;background:#e8f0e4;color:#42634a;font-size:20rpx;font-weight:600}
+.history-expense-tools,.history-group-tabs{display:flex;align-items:center;justify-content:space-between;gap:6rpx}
+.history-group-tabs{background:#e7efe3;border-radius:15rpx;padding:4rpx}
+.app .history-group-tabs button{min-height:46rpx;font-size:21rpx;padding:7rpx 12rpx;border-radius:12rpx;color:#42634a}
+.app .history-group-tabs button.active{background:#214e3b;color:#fff;font-weight:650}
+.history-status-picker{font-size:21rpx;color:#42634a}
+.history-expense-group{margin-top:18rpx}
+.history-expense-group-label{display:block;margin:0 2rpx 7rpx;color:#43664d;font-size:22rpx;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.app .history-expense-group .history-expense-row{display:flex;align-items:center;justify-content:space-between;gap:12rpx;width:100%;min-height:91rpx;margin:0 0 8rpx;padding:13rpx 16rpx;text-align:left}
+.history-expense-title,.history-expense-end{display:flex;flex-direction:column;gap:5rpx;min-width:0}
+.history-expense-end{flex:none;align-items:flex-end;text-align:right}
+.history-expense-total{align-items:center;margin-top:16rpx;padding:13rpx 15rpx;border:0;border-radius:15rpx;background:#eaf2e6}
+.history-reimburse-mask{z-index:11000}
+.history-reimburse-sheet{max-height:82vh}
+.history-reimburse-empty{padding:32rpx 12rpx;text-align:center;color:#637b5d;font-size:26rpx}
+.history-reimburse-subtitle{margin:0 0 16rpx}
+.history-reimburse-scroll{max-height:51vh;min-height:125rpx}
+.history-reimburse-day{border:1rpx solid #dce7d5;border-radius:22rpx;padding:13rpx 16rpx;margin-bottom:13rpx}
+.history-reimburse-row{display:flex;align-items:center;gap:13rpx;color:#173f30;font-size:23rpx}
+.app .history-reimburse-row .history-check,.history-reimburse-row .history-check{width:44rpx;height:44rpx;min-width:44rpx;display:flex;align-items:center;justify-content:center;border:1rpx solid #a9c39d;border-radius:50%;background:#fff;color:#214e3b}
+.history-reimburse-row .history-check.checked{background:#d8f3b5;border-color:#a9cc86}
+.history-reimburse-row .history-check[disabled]{opacity:.45}
+.history-reimburse-row .history-reimburse-date{display:flex;align-items:center;justify-content:space-between;gap:10rpx;flex:1;min-width:0;text-align:left;color:#173f30;background:none;border:0;padding:8rpx 0;font-size:24rpx}
+.history-reimburse-date .history-muted,.history-reimburse-item-title .history-muted{font-size:19rpx}
+.history-current{padding:3rpx 6rpx;margin-left:7rpx;border-radius:5rpx;background:#edf4e7;color:#496d42;font-size:16rpx}
+.history-reimburse-items{border-top:1rpx solid #e3ebdd;padding:12rpx 0 0 10rpx}
+.history-reimburse-items .history-reimburse-row{padding:8rpx 0}
+.history-reimburse-item-title{flex:1;min-width:0}
+.history-reimburse-total{display:flex;justify-content:space-between;align-items:center;padding:16rpx 0;color:#48644b;font-size:23rpx}
+
+
+/* Keep the action and filter sized to their content in the native renderer. */
+.app .history-expense-tile>button.history-reimburse-button{display:inline-flex;left:auto;right:12rpx;top:15rpx;width:auto;min-width:0;max-width:50%;height:auto;min-height:44rpx;margin:0;padding:6rpx 12rpx;white-space:nowrap;line-height:1.2;box-sizing:border-box}
+.app .history-expense-tile .history-tile-label{max-width:49%;line-height:1.15}
+.app .history-expense-tools{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:11rpx}
+.app .history-group-tabs{justify-self:start;width:auto;min-width:0}
+.app .history-group-tabs button{width:auto;min-width:0;margin:0;white-space:nowrap}
+.app .history-status-picker{display:block;justify-self:end;min-width:0;width:auto;padding:0}
+.history-status-label{display:flex;align-items:center;gap:7rpx;white-space:nowrap;line-height:1.25;box-sizing:border-box;min-height:54rpx;padding:8rpx 12rpx;border:1rpx solid #dbe7d7;border-radius:14rpx;background:#fff}
+
+/* Employer spending detail */
+.spend-detail{color:#173f30;padding:4rpx 0 20rpx}
+.spend-detail-hero{padding:24rpx 24rpx 26rpx;border-radius:25rpx;background:#edf5e6}
+.spend-detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12rpx;margin-bottom:17rpx}
+.spend-detail-category{font-size:22rpx;color:#506c4a;min-width:0}
+.spend-detail-topline .history-expense-status{white-space:nowrap;font-size:21rpx;padding:6rpx 12rpx;border-radius:18rpx}
+.spend-detail-title{font-size:31rpx;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+.spend-detail-amount{margin-top:10rpx;font-size:55rpx;line-height:1.15;font-weight:700;letter-spacing:-1rpx;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.spend-detail-amount text,.spend-detail-amount span{font-size:24rpx;font-weight:500;letter-spacing:0}
+.spend-detail-facts{margin-top:15rpx}
+.spend-detail-fact{display:flex;align-items:baseline;justify-content:space-between;gap:20rpx;padding:14rpx 2rpx;border-bottom:1rpx solid #e8efe4;font-size:24rpx;line-height:1.45}
+.spend-detail-fact>text:first-child{color:#587154;flex:none}
+.spend-detail-fact>text:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+.spend-detail-section{margin-top:20rpx}
+.spend-detail-section-title{display:block;font-size:24rpx;font-weight:600;margin-bottom:8rpx}
+.spend-detail-note{display:block;font-size:24rpx;line-height:1.55;color:#49654d;white-space:pre-wrap;overflow-wrap:anywhere}
+.spend-detail-actions{margin-top:24rpx}
+.spend-detail-hint{display:block;margin-top:9rpx;text-align:center;font-size:20rpx;line-height:1.5;color:#597259}
+
+.app .sheet.spend-detail-sheet{background:#fff}
+
+
+/* Date summaries are primary; individual expenses form a nested list. */
+.history-date-copy{min-width:0}
+.history-date-heading{display:flex;align-items:center;gap:9rpx;font-size:27rpx;line-height:1.25;font-weight:650;white-space:nowrap}
+.history-date-heading .history-current{margin-left:2rpx;font-weight:500}
+.history-date-caret{width:11rpx;height:11rpx;margin:-4rpx 4rpx 0;box-sizing:border-box;flex:none;border-right:2rpx solid #537c4d;border-bottom:2rpx solid #537c4d;transform:rotate(45deg)}
+.history-date-caret.is-open{transform:rotate(225deg);margin-top:4rpx}
+.history-date-total{font-size:24rpx;font-weight:650;white-space:nowrap;flex:none}
+.history-reimburse-items{margin:6rpx 0 7rpx 22rpx;padding:5rpx 11rpx 5rpx 17rpx;border-top:0;border-left:2rpx solid #dce8d4;border-radius:0 13rpx 13rpx 0;background:#f3f7ef}
+.history-reimburse-items .history-reimburse-row{padding:11rpx 0;font-size:22rpx}
+.history-reimburse-items .history-reimburse-row+.history-reimburse-row{border-top:1rpx solid #e1ebdc}
+.history-reimburse-items .history-reimburse-item-title{overflow-wrap:anywhere}

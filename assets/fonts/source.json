@@ -1,0 +1,6 @@
+{
+  "family": "Inter Variable",
+  "source": "https://raw.githubusercontent.com/rsms/inter/master/docs/font-files/InterVariable.woff2",
+  "license": "OFL-Inter.txt",
+  "use": "Embedded in app.wxss; included in standalone preview; no online font dependency"
+}

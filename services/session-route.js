@@ -1,0 +1,4 @@
+const {call}=require('./pairing-cloud');
+async function destination(){if(wx.getStorageSync('home-work-signed-out'))return {role:'',bound:false};const stored=wx.getStorageSync('home-work-role');try{const mine=await call('getMine');if(mine.ok){const role=mine.role==='owner'?'employer':'helper';wx.setStorageSync('home-work-role',role);return {role,bound:true};}return {role:['helper','employer'].includes(stored)?stored:'',bound:false};}catch(error){if(['helper','employer'].includes(stored))return {role:stored,bound:false,unverified:true};throw error;}}
+async function openHome(query=''){const session=await destination();const url=(session.role?'/'+session.role+'/pages/home/home':'/pages/entry/index')+query;await new Promise((resolve,reject)=>wx.reLaunch({url,success:resolve,fail:reject}));return session;}
+module.exports={destination,openHome};

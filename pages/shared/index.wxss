@@ -1,0 +1,4 @@
+@import "/services/received-record.wxss";
+page{background:#f2f7ee;color:#173f30;}
+
+button.invite-entry-close,button.member-review-close,button.daily-board-close,button.received-record-close{box-sizing:border-box;min-width:0;flex:none;}

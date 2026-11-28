@@ -1,0 +1,31 @@
+/* Selected A: warm welcome card, full photo and required name. */
+.invite-entry-mask{position:fixed;inset:0;z-index:48000;display:flex;align-items:center;justify-content:center;padding:32rpx;background:rgba(17,47,32,.38);box-sizing:border-box;color:#173f30;}
+.invite-entry-card{position:relative;box-sizing:border-box;width:100%;max-width:680rpx;max-height:100%;overflow:auto;border-radius:40rpx;background:#fff;box-shadow:0 24rpx 80rpx rgba(12,41,27,.16);}
+.invite-welcome-hero{position:relative;background:#edf3e9;}
+.invite-welcome-photo{position:relative;display:block;width:100%;height:auto;}
+.invite-entry-body{padding:30rpx 38rpx 24rpx;}
+.invite-entry-role{display:inline-block;color:#59774d;font-size:23rpx;line-height:1.5;}
+.invite-entry-title{font-size:37rpx;line-height:1.35;font-weight:650;margin:12rpx 0 16rpx;letter-spacing:-.5rpx;}
+.invite-entry-family{font-size:27rpx;line-height:1.5;color:#63765b;margin-bottom:30rpx;overflow-wrap:anywhere;}
+.invite-entry-field{margin:0 0 24rpx;}
+.invite-entry-label{font-size:25rpx;line-height:1.5;color:#425c3c;margin-bottom:12rpx;}
+.invite-entry-input{display:block;box-sizing:border-box;width:100%;height:92rpx;min-height:92rpx;padding:18rpx 22rpx;background:#f6f9f2;border:1rpx solid #dfe7d8;border-radius:20rpx;font-size:30rpx;color:#173f30;}
+.invite-entry-code{letter-spacing:6rpx;}
+.invite-entry-expiry{margin-top:12rpx;color:#8a743f;font-size:22rpx;line-height:1.6;}
+.invite-entry-error{margin:10rpx 0 20rpx;font-size:24rpx;line-height:1.6;color:#a35345;overflow-wrap:anywhere;}
+.invite-entry-card button.invite-entry-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:90rpx;box-sizing:border-box;padding:20rpx;border:0;border-radius:46rpx;margin:8rpx 0 0;background:#bdff32;color:#173f30;font-size:29rpx;font-weight:600;line-height:1.5;}
+.invite-entry-card button.invite-entry-submit[disabled]{background:#e6efd9;color:#889780;}
+.invite-entry-card button.invite-entry-close{position:absolute;right:22rpx;top:22rpx;z-index:2;display:flex;align-items:center;justify-content:center;width:64rpx;min-width:64rpx;max-width:64rpx;height:64rpx;min-height:64rpx;margin:0;padding:0;border:0;border-radius:50%;background:#fffffff0;color:#3d603b;font-size:42rpx;line-height:1;}
+.invite-entry-card button.invite-entry-cancel,.invite-entry-card button.invite-entry-code-link{display:block;width:100%;padding:18rpx 0 10rpx;margin:8rpx 0 0;background:transparent;border:0;color:#788b70;font-size:25rpx;line-height:1.5;}
+.invite-entry-card button.invite-entry-code-link{font-size:22rpx;text-decoration:underline;text-underline-offset:5rpx;margin:0;}
+.invite-entry-card button::after{border:0;}
+.invite-entry-wait-copy{font-size:25rpx;line-height:1.7;color:#758c71;}
+.link-invite-actions .invite-entry-manual-link.invite-fallback-link{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:8rpx;row-gap:2rpx;box-sizing:border-box;width:100%;height:auto;min-height:72rpx;margin:12rpx 0 0;padding:18rpx 12rpx;border:0;border-radius:0;background:transparent;color:#788a78;font-family:inherit;font-size:25rpx;font-weight:400;line-height:1.65;text-align:center;text-decoration:none;white-space:normal;overflow:visible;}.invite-fallback-link .invite-fallback-prompt,.invite-fallback-link .invite-fallback-action{display:inline-block;white-space:nowrap;line-height:1.65;}.invite-fallback-link .invite-fallback-action{color:#288568;text-decoration:underline;text-underline-offset:5rpx;}.invite-fallback-link::after{border:0;}
+
+.invite-code-countdown{font-variant-numeric:tabular-nums;color:#70855d;}.invite-entry-expiry.is-expired,.invite-code-countdown.is-expired{color:#a35345;}.invite-code.is-expired{color:#97a28f;background:#edf0e9;text-decoration:line-through;}
+
+.invite-entry-language{display:flex;justify-content:flex-end;gap:4rpx;margin:0 0 20rpx;}.invite-entry-card .invite-entry-language button{display:flex;align-items:center;justify-content:center;min-width:100rpx;min-height:64rpx;margin:0;padding:12rpx 18rpx;border:1rpx solid #e4eadc;border-radius:14rpx;background:#f4f7ef;color:#718568;font-size:24rpx;line-height:1.5;}.invite-entry-card .invite-entry-language button.is-active{background:#bdff32;color:#173f30;border-color:#bdff32;font-weight:600;}
+
+.join-use-guide-mask{position:fixed;inset:0;z-index:49000;display:flex;align-items:center;justify-content:center;padding:32rpx;background:rgba(23,52,39,.43);box-sizing:border-box;}.join-use-guide-card{box-sizing:border-box;width:100%;max-width:680rpx;max-height:100%;overflow:auto;padding:38rpx;border-radius:36rpx;background:#fff;box-shadow:0 20rpx 60rpx rgba(17,47,32,.16);overflow-wrap:anywhere;text-align:center;}.join-use-guide-status{font-size:23rpx;line-height:1.5;color:#6e895a;margin-bottom:18rpx;}.join-use-guide-title{font-size:36rpx;font-weight:650;line-height:1.35;color:#173f30;margin-bottom:18rpx;}.join-use-guide-copy{font-size:26rpx;line-height:1.85;color:#75866b;margin-bottom:30rpx;}.join-use-guide-card button.join-use-guide-primary{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:88rpx;padding:20rpx;border:0;border-radius:46rpx;background:#bdff32;color:#173f30;font-size:28rpx;font-weight:600;line-height:1.5;}.join-use-guide-primary::after{border:0;}
+
+.join-use-guide-card button.join-use-guide-secondary{display:block;width:100%;margin:18rpx 0 0;padding:16rpx;border:0;border-radius:40rpx;background:#f4f7ef;color:#69806f;font-size:26rpx;line-height:1.5;text-align:center;}.join-use-guide-secondary::after{border:0;}
