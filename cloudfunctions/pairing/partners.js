@@ -5,7 +5,7 @@ const surveyAnswers = new Set(['satisfied', 'neutral', 'dissatisfied', 'skipped'
 const allowedRoles = new Set(['manager', 'agent', 'finance']);
 const referralActions = new Set([
  'partnerCapture', 'partnerHome', 'partnerSurvey', 'partnerPreferences', 'partnerAdClick', 'partnerAdView',
- 'partnerRequest', 'partnerConsole', 'partnerCreateLink', 'partnerDisableLink', 'partnerRunReport',
+ 'partnerRequest', 'partnerClaimCreator', 'partnerAccess', 'partnerSetApprover', 'partnerConsole', 'partnerCreateLink', 'partnerDisableLink', 'partnerRunReport',
  'partnerExport', 'partnerLeadStatus', 'partnerListPool', 'partnerAssignLead',
  'partnerProvision', 'partnerSetAd', 'partnerRecordPayment', 'partnerSettleMonth'
 ]);
@@ -41,6 +41,43 @@ async function handle({ event, id, db, optional }) {
  const get = (type, ...parts) => optional(C.doc(db, type, ...parts));
  const query = (type, fields = {}) => C.rows(db, C.COLLECTION, { type, ...fields });
  if (!id) throw reject('請先登入');
+ const creatorRef = C.doc(db,'platformCreator','primary');
+ if (action === 'partnerClaimCreator') {
+  const expected = process.env.PARTNER_CREATOR_BOOTSTRAP_SHA256 || '';
+  const expiresAt = Date.parse(process.env.PARTNER_CREATOR_BOOTSTRAP_EXPIRES_AT || '');
+  if (!/^[a-f0-9]{64}$/.test(expected) || !Number.isFinite(expiresAt) || now >= expiresAt ||
+      typeof event.token !== 'string' || !/^[a-f0-9]{64}$/.test(event.token)) throw reject('創建人綁定碼無效或已過期');
+  const supplied = crypto.createHash('sha256').update(event.token).digest();
+  if (!crypto.timingSafeEqual(supplied,Buffer.from(expected,'hex'))) throw reject('創建人綁定碼無效或已過期');
+  return db.runTransaction(async tx=>{
+   const ref = C.doc(tx,'platformCreator','primary');
+   const existing = await optional(ref);
+   if (existing?.userId === id) return success({});
+   if (existing || platformIds().size) throw reject('平台已設定創建人');
+   if (Date.now() >= expiresAt) throw reject('創建人綁定碼已過期');
+   await ref.set({data:{type:'platformCreator',userId:id,createdAt:now}});
+   return success({});
+  });
+ }
+ const platformCreator = await optional(creatorRef);
+ const creator = platformCreator ? platformCreator.userId === id : isPlatform(id);
+ if (action === 'partnerSetApprover') {
+  if (!creator) throw reject('僅平台創建人可管理審批人');
+  if (!C.idText(event.memberId) || typeof event.active !== 'boolean') throw reject('請提供有效帳號與授權狀態','PARTNER_INVALID');
+  await C.doc(db,'approver',event.memberId).set({data:{
+   type:'approver', userId:event.memberId, active:event.active, updatedBy:id, updatedAt:now
+  }});
+  return success({});
+ }
+ if (action === 'partnerAccess' || (action === 'partnerConsole' && event.scope)) {
+  const member = await get('member', id);
+  const approver = await get('approver', id);
+  const institution = member?.active && member.role === 'manager' && await get('agency', member.agencyId);
+  const access = { creator:creator, approver:approver?.active === true, agency:!!C.validateAgency(institution, now) };
+  if (action === 'partnerAccess') return success(access);
+  if (!Object.prototype.hasOwnProperty.call(access, event.scope) || !access[event.scope]) throw reject('此帳號未獲授權');
+  if (event.scope === 'approver') return success({enabled:true,agency:'審批人管理',role:'approver',platform:true,month,reports:[],invoice:[],summary:{}});
+ }
  if (action === 'partnerCapture') return C.capture({ id, token: event.refToken, db, optional, now });
 
  if (['partnerHome', 'partnerSurvey', 'partnerPreferences', 'partnerAdClick', 'partnerAdView', 'partnerRequest'].includes(action)) {
@@ -133,7 +170,7 @@ async function handle({ event, id, db, optional }) {
 
 
  if (action === 'partnerSettleMonth') {
-  const member=await get('member',id), platform=isPlatform(id);
+  const member=await get('member',id), platform=creator;
   const agencyId=platform&&C.idText(event.agencyId)?event.agencyId:member?.agencyId;
   const canConfirm=member?.active&&member.agencyId===agencyId&&['manager','finance'].includes(member.role);
   const currency=event.currency;
@@ -160,7 +197,7 @@ async function handle({ event, id, db, optional }) {
  }
 
  if (action === 'partnerProvision') {
-  if (!isPlatform(id)) throw reject('僅平台管理員可以設定機構');
+  if (!creator && (await get('approver',id))?.active !== true) throw reject('此帳號沒有設定機構權限');
   const agencyId = C.idText(event.agencyId) ? event.agencyId : '';
   const name = C.label(event.name);
   const role = event.role || 'manager';
@@ -183,7 +220,7 @@ async function handle({ event, id, db, optional }) {
  }
 
  if (action === 'partnerListPool' || action === 'partnerAssignLead' || action === 'partnerRecordPayment') {
-  if (!isPlatform(id)) throw reject('僅平台管理員可以執行');
+  if (!creator) throw reject('僅平台管理員可以執行');
   if (action === 'partnerRecordPayment') return recordPayment({ event, db, optional, now, id });
   const allocation = async () => {
    const [pool, agencies, attributions, payments, proposals] = await Promise.all([query('lead',{ status:'pool' }),query('agency'),query('attribution'),query('payment'),query('lead',{allocationMonth:currentMonth})]);
@@ -216,8 +253,30 @@ async function handle({ event, id, db, optional }) {
   });
  }
 
+ const platformSummary = [];
+ if (action === 'partnerConsole' && creator && event.scope !== 'agency') {
+  const payments = await query('payment', { month });
+  const groups = new Map();
+  for (const payment of payments) {
+   const agencyId = payment.agencyId || '';
+   const key = JSON.stringify([agencyId, payment.currency]);
+   if (!groups.has(key)) groups.set(key, {
+    key, agencyId, currency:payment.currency, gross:0, refunds:0, commission:0
+   });
+   const row = groups.get(key);
+   row.gross += Math.max(0, payment.amount);
+   row.refunds += Math.max(0, -payment.amount);
+   row.commission += payment.commission || 0;
+  }
+  const agencies = await query('agency');
+  const names = new Map(agencies.map(agency => [agency.agencyId, agency.name]));
+  for (const row of groups.values()) {
+   platformSummary.push({...row, name:row.agencyId ? names.get(row.agencyId) || row.agencyId : '直客',
+    net:row.gross - row.refunds});
+  }
+ }
  const member = await get('member', id);
- if(action==='partnerConsole'&&isPlatform(id)&&!member?.active)return success({enabled:true,platform:true,agency:'平台管理',role:'platform',month,summary:{},links:[],reports:[],invoice:[],leads:[],reportCandidates:[]});
+ if(action==='partnerConsole'&&creator&&(event.scope==='creator'||!member?.active))return success({enabled:true,platform:true,agency:'平台管理',role:'platform',month,platformSummary,summary:{},links:[],reports:[],invoice:[],leads:[],reportCandidates:[]});
  if (!member?.active || !allowedRoles.has(member.role)) throw reject('此帳號未開通機構工作台');
  const agencyId = member.agencyId;
  const agency = await get('agency', agencyId);
@@ -302,7 +361,7 @@ async function handle({ event, id, db, optional }) {
   total.amount+=row.amount;total.commission+=row.commission;return group;
  },{}));
  return success({
-  enabled:true, agency:agency.name, role:member.role, month, platform:isPlatform(id),
+  enabled:true, agency:agency.name, role:member.role, month, platform:creator && event.scope !== 'agency', platformSummary,
   summary:{ touches:touches.length, referred:sources.filter(row=>row.month===month).length, adViews:adViews.length, adClicks:adClicks.length },
   links:links.filter(row=>manage||row.createdBy===id).map(row=>({token:row.token,linkId:row.linkId,channel:row.channel,active:row.active && row.expiresAt>now})),
   reportCandidates:sales?sources.filter(row=>row.month<=month&&permitted.has(row.householdId)).map(row=>({customerCode:row.customerCode,channel:row.channel})):[],

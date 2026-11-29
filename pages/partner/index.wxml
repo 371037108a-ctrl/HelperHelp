@@ -1,4 +1,10 @@
 <view class="partner-page">
+  <view wx:if="{{offline && !house}}" class="partner-panel">
+    <view class="partner-section-title">離線測試 · 示例資料</view>
+    <button class="partner-light" data-role="platform" bindtap="changeTestRole">創建人管理</button><button class="partner-light" data-role="approver" bindtap="changeTestRole">審批人管理</button>
+    <button class="partner-light" data-role="agency" bindtap="changeTestRole">機構專區</button>
+    <button class="partner-light" data-role="visitor" bindtap="changeTestRole">未授權帳號</button>
+  </view>
   <view wx:if="{{house || agency}}" class="partner-heading">
     <view class="partner-caption">HelperHelp</view>
     <view class="partner-title">{{house ? (lang === 'en' ? 'Helper services' : '佣工服務與月報') : agency}}</view>
@@ -27,8 +33,8 @@
     </view>
   </block>
 
-  <block wx:if="{{!loading && !house && agency}}">
-    <view wx:if="{{role !== 'platform'}}" class="partner-summary">
+  <block wx:if="{{!loading && !error && !house && agency}}">
+    <view wx:if="{{role !== 'platform' && role !== 'approver'}}" class="partner-summary">
       <view><text>{{summary.touches}}</text>{{lang === 'en' ? 'Opens' : '推薦訪問'}}</view>
       <view><text>{{summary.referred}}</text>{{lang === 'en' ? 'New homes' : '推薦家庭'}}</view>
       <view><text>{{summary.adViews}}</text>{{lang === 'en' ? 'Ad views' : '輪播到達'}}</view>
@@ -88,6 +94,25 @@
       <button class="partner-light" data-kind="settlement" disabled="{{busy}}" bindtap="exportCsv">{{lang === 'en' ? 'Settlement CSV' : '匯出結算'}}</button>
     </view>
     <block wx:if="{{platform}}">
+      <view wx:if="{{role === 'platform'}}" class="partner-panel">
+        <view class="partner-section-title">審批人管理</view>
+        <input class="partner-input" data-field="approverId" bindinput="setPlatform" placeholder="已核對的帳號 OpenID"/>
+        <button class="partner-main" data-active="grant" bindtap="setApprover" disabled="{{busy || !platformForm.approverId}}">新增審批人</button>
+        <button class="partner-light" data-active="revoke" bindtap="setApprover" disabled="{{busy || !platformForm.approverId}}">撤銷審批人</button>
+      </view>
+      <view class="partner-panel">
+        <view>{{lang === 'en' ? 'Recorded subscription receipts' : '已入帳訂閱收入'}}</view>
+        <view wx:if="{{!platformTotals.length}}" class="partner-caption">{{lang === 'en' ? 'No transactions this month' : '本月暫無交易記錄'}}</view>
+        <view wx:for="{{platformTotals}}" wx:key="currency" class="partner-invoice">
+          <text>{{lang === 'en' ? 'Gross' : '總實收'}} {{item.currency}} {{item.gross}}</text>
+          <text>{{lang === 'en' ? 'Refunds' : '退款'}} {{item.currency}} {{item.refunds}}</text>
+          <text>{{lang === 'en' ? 'Net before commission' : '扣退款後收入（分成前）'}} {{item.currency}} {{item.net}}</text>
+        </view>
+        <view wx:for="{{platformChannels}}" wx:key="key" class="partner-invoice">
+          <text>{{item.name}}</text><text>{{lang === 'en' ? 'Gross' : '實收'}} {{item.currency}} {{item.grossLabel}}</text>
+          <text>{{lang === 'en' ? 'Commission' : '分成'}} {{item.currency}} {{item.commissionLabel}}</text>
+        </view>
+      </view>
       <view class="partner-panel">
         <view class="partner-section-title">機構與合同</view>
         <input class="partner-input" data-field="agencyId" value="{{platformForm.agencyId}}" bindinput="setPlatform" placeholder="機構編號"/>

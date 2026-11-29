@@ -1,7 +1,7 @@
 page{background:#f2f6ed;color:#193c30;font-family:system-ui,sans-serif}
 .partner-page{padding:28rpx 26rpx 64rpx}
-.partner-heading{background:#214838;color:#fff;border-radius:28rpx;padding:30rpx;position:relative;margin-bottom:20rpx}
-.partner-heading .partner-caption{color:#cfe4cb}
+.partner-heading{background:#e5f0e2;color:#193c30;border-radius:28rpx;padding:30rpx;position:relative;margin-bottom:20rpx}
+.partner-heading .partner-caption{color:#426747}
 .partner-title{font-size:43rpx;font-weight:750;margin-top:10rpx;padding-right:100rpx}
 .partner-month{position:absolute;right:26rpx;top:26rpx;padding:8rpx 16rpx;border-radius:50rpx;background:#41644d;color:#fff;font-size:25rpx}
 .partner-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10rpx;margin-bottom:18rpx}

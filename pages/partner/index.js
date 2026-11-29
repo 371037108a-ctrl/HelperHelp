@@ -1,4 +1,6 @@
 const {call}=require('../../services/pairing-cloud');
+const cloudConfig=require('../../services/cloud-config');
+const localConsole=require('./local-console');
 const TaskShare=require('../../services/task-share');
 const answer={satisfied:'滿意',neutral:'一般',dissatisfied:'不滿意',skipped:'未回答'};
 const opportunity={high:'高',medium:'中',low:'低'};
@@ -13,7 +15,7 @@ Page({
   headline:'',caption:'',platformForm:{},pool:null},
  onLoad(options){
   const month=hkMonth();
-  this.setData({house:options.house||'',lang:options.lang==='en'?'en':'zh',month,currentMonth:month});
+  this.setData({offline:!cloudConfig.env, testRole:'platform', scope:options.scope||'', house:options.house||'',lang:options.lang==='en'?'en':'zh',month,currentMonth:month});
   return this.load();
  },
  onShareAppMessage(event){
@@ -26,11 +28,21 @@ Page({
   const seq=this._loadSeq=(this._loadSeq||0)+1;
   this.setData({loading:true,error:''});
   try{
-   const received=await (house?call('partnerHome',{householdId:house}):call('partnerConsole',{month}));
+   const received=this.data.offline && !house ? localConsole(this.data.testRole, month, this.data.currentMonth) : await (house?call('partnerHome',{householdId:house}):call('partnerConsole',{month,scope:this.data.scope}));
    if(seq!==this._loadSeq)return;
    if(!received.enabled)throw Error(this.data.lang==='en'?'Not available yet':'此功能尚未開通');
    if(house){this.setData({agency:received.agency,report:received.report,lead:received.lead,canManage:received.canManage});return;}
-   this.setData({...received,month,reports:received.reports.map(row=>({...row,
+   const totals = new Map();
+   const platformChannels = (received.platformSummary || []).map(row => {
+    const total = totals.get(row.currency) || {currency:row.currency,gross:0,refunds:0,net:0};
+    for (const field of ['gross','refunds','net']) total[field] += row[field];
+    totals.set(row.currency,total);
+    return {...row,grossLabel:(row.gross/100).toFixed(2),commissionLabel:(row.commission/100).toFixed(2)};
+   });
+   const platformTotals = [...totals.values()].map(row => ({
+    currency:row.currency,gross:(row.gross/100).toFixed(2),refunds:(row.refunds/100).toFixed(2),net:(row.net/100).toFixed(2)
+   }));
+   this.setData({...received,month,platformChannels,platformTotals,reports:received.reports.map(row=>({...row,
     answerLabel:this.data.lang==='en'?({satisfied:'Satisfied',neutral:'Neutral',dissatisfied:'Dissatisfied'}[row.answer]||'Unanswered'):answer[row.answer]||'未回答',
     levelLabel:this.data.lang==='en'?({high:'High',medium:'Medium',low:'Low'}[row.opportunity]||'Insufficient data'):opportunity[row.opportunity]||'資料不足',
     axisLabel:row.axes.map(axis=>axis.name+' '+(axis.value??'—')).join('，')
@@ -38,7 +50,13 @@ Page({
   }catch(error){if(seq===this._loadSeq)this.setData({error:error.message});}
   finally{if(seq===this._loadSeq)this.setData({loading:false},()=>this.drawCharts());}
  },
+ changeTestRole(event){
+  if(!this.data.offline)return;
+  this.setData({testRole:event.currentTarget.dataset.role});
+  return this.load();
+ },
  async perform(task, refresh=true){
+  if(this.data.offline){wx.showToast({title:'離線模式僅供查看',icon:'none'});return;}
   if(this.data.busy)return;
   this.setData({busy:true,error:''});
   try{const result=await task();if(refresh)await this.load();return result;}
@@ -134,6 +152,10 @@ Page({
    this.setData({pool:await call('partnerListPool'),'platformForm.leadId':''});},false);
  },
  confirmInvoice(event){return this.perform(()=>call('partnerSettleMonth',{month:this.data.month,currency:event.currentTarget.dataset.currency,step:'confirm'}));},
+ setApprover(event){
+  const {approverId}=this.data.platformForm;
+  return this.perform(()=>call('partnerSetApprover',{memberId:(approverId||'').trim(),active:event.currentTarget.dataset.active==='grant'}));
+ },
  operateInvoice(event){const {agencyId,currency,paymentReference}=this.data.platformForm;return this.perform(()=>call('partnerSettleMonth',{agencyId,month:this.data.month,currency,paymentReference,step:event.currentTarget.dataset.step}));},
  recordPayment(){
   const {eventId,order,householdId,kind,amount,feeAmount,currency}=this.data.platformForm;

@@ -948,3 +948,48 @@
 .history-reimburse-sheet .history-reimburse-footer{border-top:1rpx solid #e2eae0}
 .app .reimbursement-detail-a .spend-detail-hero{background:#eaf2e4;border-radius:22rpx}
 .app .reimbursement-detail-a .spend-detail-fact{border-color:#e2eae0}
+
+/* Management plaque inside the existing profile card. */
+.profile-person-card .profile-gold-plate {
+  position:relative;
+  flex:none;
+  overflow:hidden;
+  isolation:isolate;
+  margin:0 8rpx 0 2rpx;
+  padding:0 13rpx;
+  min-height:42rpx;
+  border:1rpx solid #bd9853;
+  border-radius:9rpx;
+  background:#f4e2ac;
+  color:#473012;
+  font-size:20rpx;
+  font-weight:700;
+  line-height:40rpx;
+  white-space:nowrap;
+}
+.profile-person-card .profile-gold-plate::after {
+  content:'';
+  position:absolute;
+  inset:-4rpx auto -4rpx -55%;
+  width:42%;
+  border:0;
+  border-radius:0;
+  background:linear-gradient(90deg,transparent,#eaf6ff90 38%,#ffffff 52%,transparent 72%);
+  transform:translateX(0) skewX(-26deg);
+  animation:profile-gold-glint 5s ease-in-out infinite;
+  pointer-events:none;
+}
+.profile-person-card .profile-gold-plate-b {
+  border-color:#996b2d;
+  border-radius:5rpx;
+  background:#e3bb63;
+  box-shadow:none;
+  color:#402408;
+}
+@keyframes profile-gold-glint {
+  0%,78% {transform:translateX(0) skewX(-26deg)}
+  95%,100% {transform:translateX(410%) skewX(-26deg)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-person-card .profile-gold-plate::after {animation:none}
+}
