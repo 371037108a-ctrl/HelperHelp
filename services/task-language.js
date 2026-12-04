@@ -7,7 +7,18 @@ function textFields(p,key){if(!String(p[key]||'').trim())return {[key+'En']:'',[
 function content(p,key,lang){if(lang==='id')return p[key+'Id']||cleanTranslation(p[key]);const f=textFields(p,key);return f[key+(lang==='zh'?'Zh':'En')]||cleanTranslation(p[key]);}
 function reset(p,key,value){return {...textFields({[key]:value},key),[key==='title'?'translationStatus':key+'TranslationStatus']:'',[key==='title'?'translationRetryAt':key+'TranslationRetryAt']:0};}
 function both(p,key){return [...new Set(['en','zh'].map(lang=>content(p,key,lang)).filter(Boolean))].join(' / ');}
-function display(p,lang){if(lang==='id')return p.titleId||p.title||'';const f=fields(p);return (lang==='zh'?f.titleZh:f.titleEn)||p.title||'';}
+const routineId = new Map([
+ ...['準備早餐','准备早餐','prepare breakfast'].map(title=>[title,'Siapkan sarapan']),
+ ...['打掃衛生','打扫卫生','clean the house','house cleaning'].map(title=>[title,'Bersihkan rumah']),
+ ...['準備午餐','准备午餐','prepare lunch'].map(title=>[title,'Siapkan makan siang']),
+ ...['洗衣及晾衫','洗衣及晾衣','洗衣和晾衣','wash and hang laundry'].map(title=>[title,'Cuci dan jemur pakaian']),
+ ...['準備晚餐','准备晚餐','prepare dinner'].map(title=>[title,'Siapkan makan malam']),
+ ...['整理廚房','整理厨房','tidy the kitchen','clean kitchen','清潔廚房','清洁厨房'].map(title=>[title,'Bereskan dapur'])
+]);
+function display(p,lang){if(lang==='id'){
+ const title=cleanTranslation(p.title);
+ return routineId.get(title.toLowerCase())||cleanTranslation(p.titleId)||title;
+}const f=fields(p);return (lang==='zh'?f.titleZh:f.titleEn)||p.title||'';}
 function missing(p,lang){if(lang==='id')return false;const f=fields(p);return !!p.title&&!(lang==='zh'?f.titleZh:f.titleEn);}
 return {fields,textFields,content,reset,both,display,missing,cleanTranslation};
 });

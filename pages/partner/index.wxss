@@ -12,9 +12,12 @@ page{background:#f2f6ed;color:#193c30;font-family:system-ui,sans-serif}
 .partner-actions,.partner-toggle,.partner-link,.partner-invoice{display:flex;align-items:center;gap:8rpx;flex-wrap:wrap}
 .partner-link,.partner-invoice,.partner-toggle{justify-content:space-between}
 .partner-link,.partner-person,.partner-invoice{padding:12rpx 0;border-top:1rpx solid #e7ede4;font-size:25rpx}
-.partner-input{background:#f2f6ee;border:1rpx solid #dfe8d9;border-radius:12rpx;padding:13rpx 14rpx;margin:6rpx 0;font-size:26rpx;min-height:45rpx}
-.partner-actions .partner-input{flex:1}
-button.partner-light,button.partner-main{margin:4rpx 0;border:0;border-radius:30rpx;font-size:23rpx;font-weight:650;padding:3rpx 18rpx;line-height:2}
+.partner-input{display:block;box-sizing:border-box;width:100%;height:44px;min-height:44px;margin:0 0 12rpx;padding:0 14rpx;background:#f2f6ee;border:1rpx solid #dfe8d9;border-radius:12rpx;color:#193c30;font-size:16px}
+input.partner-input{line-height:normal}
+view.partner-input{display:flex;align-items:center;line-height:1.3}
+.partner-input-placeholder{color:#64786b;font-size:16px}
+.partner-actions .partner-input{flex:1 1 160rpx;min-width:0;margin:0}
+button.partner-light,button.partner-main{display:block;box-sizing:border-box;height:58rpx;min-height:58rpx;margin:4rpx 0;padding:0 18rpx;border:0;border-radius:30rpx;font-size:23rpx;font-weight:650;line-height:58rpx;text-align:center;white-space:nowrap}
 button.partner-main{background:#baff46;color:#193e30}
 button.partner-light{background:#edf5e7;color:#284d3a}
 button.partner-light::after,button.partner-main::after{border:0}
@@ -29,3 +32,225 @@ button.partner-light::after,button.partner-main::after{border:0}
 .partner-caption,.partner-loading{font-size:23rpx;color:#547061;line-height:1.5}
 .partner-loading,.partner-error{text-align:center;padding:22rpx}
 .partner-error{background:#fff0e8;border-radius:20rpx;margin-bottom:15rpx;color:#723c32}
+
+.partner-nav-list {background:#fff;border:1rpx solid #dfe9dc;border-radius:22rpx;padding:0 24rpx;margin-bottom:18rpx}
+button.partner-nav-row {display:flex;align-items:center;justify-content:space-between;width:100%;min-height:92rpx;margin:0;padding:0;background:transparent;color:#193c30;font-size:29rpx;font-weight:650;border-radius:0;text-align:left}
+button.partner-nav-row+button.partner-nav-row {border-top:1rpx solid #e7eee3}
+button.partner-nav-row::after,button.partner-back-link::after {border:0}
+button.partner-back-link {width:auto;margin:0 0 14rpx;padding:0 10rpx;background:transparent;color:#426747;font-size:24rpx;line-height:1.7}
+.partner-category-title {margin-bottom:18rpx}
+
+.partner-revenue-totals,.partner-revenue-family{display:flex;justify-content:space-between;gap:14rpx;padding:14rpx 0;font-size:25rpx}
+.partner-revenue-totals{color:#214838;font-weight:650}
+.partner-revenue-heading{margin-top:22rpx}
+.partner-revenue-channel.commission-channel-row{display:flex;align-items:center;flex-wrap:nowrap;gap:8rpx 12rpx;min-height:86rpx;padding:12rpx 0;box-sizing:border-box;border-bottom:1rpx solid #e6eee5}
+.commission-channel-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.commission-channel-amount{flex:none;margin-left:auto;white-space:nowrap;text-align:right}
+.commission-rule-button,.commission-rule-caption{display:block;width:auto;margin:0;padding:2rpx 12rpx;border-radius:10rpx;font-size:23rpx;line-height:1.55;color:#24563e;background:#e8f1e7;text-align:left}
+.partner-page .commission-rule-button,.partner-revenue-channel .commission-rule-button{flex:0 0 auto;min-width:0;width:auto;height:56rpx;min-height:0;margin:0;padding:0 14rpx;white-space:nowrap;line-height:1;display:flex;align-items:center;justify-content:center;border:1rpx solid #a7beb0;border-radius:10rpx}
+.commission-rule-button::after{border:0}
+.commission-rule-caption{display:table}
+.commission-rule-fields{display:grid;gap:16rpx;margin:20rpx 0}
+.commission-rule-fields .partner-input{margin-top:6rpx;height:80rpx;box-sizing:border-box}
+.partner-revenue-channel{gap:12rpx;border-top:1rpx solid #e7eee3;font-size:25rpx}
+.partner-revenue-families{padding:4rpx 14rpx;background:#f3f7f0;border-radius:12rpx}
+
+.partner-sample-banner{display:flex;align-items:center;gap:10rpx;background:#f1eaff;border-color:#dac9f1;color:#53347c;font-weight:650}
+.partner-sample-banner .partner-light{margin-left:auto}
+.partner-sample-mark{display:inline-flex;align-items:center;justify-content:center;width:36rpx;height:36rpx;border-radius:9rpx;background:#e8dbfa;color:#593883;font-size:27rpx;line-height:1}
+button.partner-sample-entry,.partner-sample-banner button.partner-light{background:#f1eaff;color:#53347c}
+.partner-sample-page .partner-revenue-totals,.partner-sample-page .partner-revenue-channel{color:#53347c}
+.partner-sample-page .partner-revenue-families{background:#f6f0fe}
+
+.partner-sample-mark{width:auto;height:auto;padding:4rpx 12rpx;margin:0 0 12rpx;font-size:22rpx;line-height:1.3;white-space:nowrap}
+.partner-sample-submenu{padding-left:0}
+.partner-sample-submenu .partner-sample-mark,.partner-revenue-channel .partner-sample-mark{margin:0 8rpx}
+button.partner-sample-entry{padding:0 16rpx;margin-top:8rpx;border-radius:14rpx}
+
+.partner-sample-tail{display:flex;align-items:center;justify-content:flex-end}
+
+.partner-subheading{display:flex;align-items:center;justify-content:flex-start;gap:8rpx;min-height:108rpx;padding:12rpx 24rpx 12rpx 10rpx}
+button.partner-header-back{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 72rpx;min-width:72rpx;width:72rpx;max-width:72rpx;height:84rpx;margin:0;padding:0;border:0;background:transparent;line-height:1}
+button.partner-header-back::after{border:0}
+.partner-header-chevron{width:16rpx;height:16rpx;border-left:3rpx solid #193c30;border-bottom:3rpx solid #193c30;transform:rotate(45deg)}
+.partner-header-title{flex:1 1 auto;min-width:0;font-size:43rpx;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partner-header-picker{flex:0 0 auto;margin-left:6rpx}
+.partner-header-picker .partner-month{position:static;white-space:nowrap}
+.revenue-chart-row{display:flex;align-items:center;justify-content:space-between;gap:20rpx;margin:20rpx 0}
+.revenue-primary{font-size:clamp(36rpx,7vw,62rpx);font-weight:700;white-space:nowrap}
+.revenue-ring,.revenue-ring-inner,.revenue-ring-text{border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.revenue-ring{width:205rpx;height:205rpx}
+.revenue-ring-inner{background:#fff;border:5rpx solid white;width:174rpx;height:174rpx;box-sizing:border-box}
+.revenue-ring-text{width:139rpx;height:139rpx;background:white;flex-direction:column;font-weight:700;font-size:26rpx}
+.revenue-ring-text text+text{font-size:19rpx;font-weight:400}
+.revenue-metrics{display:flex;flex-wrap:wrap;border-top:1rpx solid #e3ece3;padding-top:14rpx;margin-top:18rpx}
+.revenue-metrics view{flex:1}
+.revenue-metrics .revenue-currency{flex-basis:100%;font-weight:700;margin-bottom:8rpx}
+.revenue-metrics text{display:block}
+.revenue-metrics text+text{font-weight:700}
+.revenue-family-tail{display:flex;gap:10rpx;align-items:center;white-space:nowrap}
+.revenue-cycle{color:#365d45;background:#e1ede2;padding:3rpx 8rpx;border-radius:7rpx;font-size:21rpx}
+.revenue-actions{display:flex;gap:12rpx;margin-top:15rpx}
+.revenue-mask{position:fixed;inset:0;background:rgba(22,44,34,.65);z-index:10;display:flex;align-items:center;justify-content:center;padding:30rpx}
+.revenue-dialog{box-sizing:border-box;background:white;border-radius:25rpx;padding:27rpx;width:100%;max-height:80vh;overflow:auto}
+.revenue-proof{width:100%;display:block;margin:15rpx auto}
+
+.permission-inline{display:flex;align-items:center;justify-content:space-between;gap:12rpx}
+.permission-inline button{margin:0;flex:none}
+.permission-item{padding:16rpx 0}
+.permission-item+.permission-item{border-top:1rpx solid #e5ece4}
+.permission-tabs{display:flex;gap:6rpx;margin-bottom:18rpx;background:#fff;border:1rpx solid #dce5dc;border-radius:14rpx;padding:5rpx}
+.permission-tabs button{flex:1;min-width:0;font-size:27rpx;background:#fff;color:#193c30}
+.permission-tabs button.selected{background:#315e45;color:#fff}
+.permission-tabs button:after{border:0}
+.permission-org{text-align:left}
+.permission-org .partner-caption{margin-top:4rpx}
+.permission-label{display:block;font-size:26rpx;font-weight:600;line-height:1.35;margin:14rpx 0 8rpx}
+.permission-label text{color:#a44940}
+.permission-close{font-size:42rpx}
+.influencer-code-actions{display:flex;gap:12rpx;margin-top:20rpx}
+.influencer-code-actions button{width:auto;flex:1;min-width:0;margin:0;min-height:76rpx;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.influencer-plain-code{padding:20rpx 0 0;font-weight:700;font-size:34rpx;letter-spacing:2rpx;overflow-wrap:anywhere}
+.influencer-code-example{text-align:center;font-size:116rpx;line-height:1.4;margin:16rpx 0}
+.permission-qr{width:290rpx;height:290rpx;display:block;margin:24rpx auto}
+
+.permission-card{padding:24rpx 28rpx}
+.permission-card .partner-section-title{font-size:32rpx;margin:0 0 9rpx}
+.permission-entry-card{padding-top:8rpx;padding-bottom:8rpx}
+button.permission-entry{min-height:98rpx;line-height:1.4}
+.permission-entry .partner-caption,.permission-person .partner-caption{margin-top:4rpx;font-weight:400}
+.permission-person{min-width:0;font-weight:650}
+.permission-status{padding:4rpx 9rpx;border-radius:8rpx;background:#e6f1e4;color:#345741;font-size:22rpx;font-weight:600;white-space:nowrap}
+.partner-page button.permission-compact{flex:0 0 auto;width:auto;min-width:100rpx;max-width:210rpx;height:60rpx;min-height:60rpx;line-height:58rpx;margin:0;padding:0 13rpx;border:1rpx solid #d4e1d2;border-radius:12rpx}
+.partner-page .permission-tabs button{flex:1 1 0;width:0;max-width:none;height:70rpx;line-height:70rpx;margin:0;padding:0;white-space:nowrap}
+button.permission-close{display:flex;align-items:center;justify-content:center;flex:0 0 64rpx;width:64rpx;max-width:64rpx;height:64rpx;padding:0;background:transparent;color:#547061;line-height:1}
+
+.permission-example-qr{margin:22rpx auto 4rpx;padding:16rpx;text-align:center;width:230rpx;border:1rpx dashed #a594b8;border-radius:14rpx;background:#f6f0fe;color:#593883;font-size:23rpx}.permission-example-qr text{font-size:102rpx;line-height:1.1}
+
+.membership-billing-screen{position:fixed;inset:0;z-index:200;background:#f4f8f1;padding:110rpx 32rpx 32rpx;box-sizing:border-box;line-height:2.4;color:#123e29}.membership-billing-screen button{margin:0;background:transparent;width:80rpx;padding:0;font-size:42rpx;color:inherit}
+/* Management surfaces share the income page's spacing and action grid. */
+.partner-page .partner-nav-row{line-height:1.35}
+.partner-page .permission-entry .partner-caption{line-height:1.32;margin-top:5rpx}
+.partner-page .permission-card .partner-section-title{line-height:1.3}
+.partner-page .revenue-actions{align-items:stretch;column-gap:14rpx}
+.partner-page .revenue-dialog{max-width:630rpx;padding:28rpx}
+.partner-page .permission-inline .permission-close{flex:0 0 58rpx;width:58rpx;min-width:58rpx;max-width:58rpx;height:58rpx;margin:0;padding:0}
+.management-dialog-heading{margin:0 0 5rpx}
+.management-dialog-heading .partner-section-title{margin:0;font-size:34rpx;line-height:1.25}
+.management-qr-dialog>.partner-caption{line-height:1.3}
+.management-qr-dialog .permission-qr{width:288rpx;height:288rpx;margin:12rpx auto}
+.management-qr-dialog .revenue-actions{margin-top:12rpx}
+.management-value-row{display:flex;align-items:center;justify-content:space-between;gap:12rpx;min-height:71rpx;padding:8rpx 0;font-size:26rpx;line-height:1.35}
+.management-value-row+.management-value-row,.management-report-row+.management-report-row{border-top:1rpx solid #e7eee3}
+.management-value-row>text:last-child{flex:none;font-variant-numeric:tabular-nums}
+.management-agency-picker{min-height:48rpx;padding:0;font-weight:700}
+.management-report-label{text-align:right;padding-right:23rpx}
+.management-report-tail{display:flex;align-items:center;gap:12rpx;flex:none}
+.partner-page .management-report-row{min-height:76rpx}
+
+.partner-subheading .management-report-month{position:static;flex:none;white-space:nowrap}.management-report-radar{display:block;width:210px;height:168px;max-width:100%;margin:4rpx auto 12rpx}
+
+.management-referral-card>.partner-caption{line-height:1.4;margin-bottom:10rpx}
+.management-referral-card>.permission-label:first-of-type{margin-top:8rpx}
+
+/* Keep the text and touch target on the same single-line box in WeChat. */
+.partner-page .partner-panel>button.partner-main,
+.partner-page .partner-panel>button.partner-light,
+.partner-page .partner-error>button.partner-light,
+.partner-page button.permission-wide{width:100%;max-width:none;height:40px;min-height:40px;line-height:40px;margin:14rpx 0 0;padding:0 14rpx;border-radius:16rpx}
+.partner-page .revenue-actions button{flex:1 1 0;width:0;min-width:0;max-width:none;height:40px;min-height:40px;line-height:40px;margin:0;padding:0 8rpx;border-radius:16rpx}
+.membership-billing-screen button{height:72rpx;line-height:72rpx}
+.free-use-issued{margin:15rpx 0 6rpx;padding:14rpx;background:#edf5e7;border-radius:12rpx;font-weight:700;text-align:center;letter-spacing:2rpx;overflow-wrap:anywhere}.free-use-household{overflow-wrap:anywhere}
+
+.partner-form .partner-input:last-child{margin-bottom:0}
+.partner-form .partner-caption{margin-top:10rpx}
+.partner-form .revenue-actions{margin-top:18rpx}
+.partner-form button.partner-main[disabled],.partner-form button.partner-light[disabled]{background:#eef1eb;color:#67776c}
+
+.acquisition-summary{display:flex;align-items:center;justify-content:space-between;gap:16rpx;margin:22rpx 0 8rpx}
+.acquisition-legend{min-width:0;flex:1}
+.acquisition-legend-row{display:flex;align-items:center;gap:8rpx;margin:16rpx 0;font-size:24rpx;white-space:nowrap}
+.acquisition-count{font-weight:700;font-variant-numeric:tabular-nums}
+.acquisition-dot{flex:0 0 12rpx;width:12rpx;height:12rpx;border-radius:50%}
+.acquisition-rings{position:relative;flex:0 0 200rpx;width:200rpx;height:200rpx}
+.acquisition-ring{position:absolute;inset:0;margin:auto;border-radius:50%}
+.acquisition-ring-0{width:200rpx;height:200rpx}.acquisition-ring-1{width:166rpx;height:166rpx}.acquisition-ring-2{width:132rpx;height:132rpx}
+.acquisition-ring-total{position:absolute;inset:0;margin:auto;width:98rpx;height:98rpx;display:flex;align-items:center;justify-content:center;gap:3rpx;background:#fff;border-radius:50%;font-size:19rpx}
+.acquisition-ring-total text:first-child{font-size:29rpx;font-weight:750;font-variant-numeric:tabular-nums}
+.acquisition-trend{display:block;width:100%;height:176px;margin-top:10rpx}
+.acquisition-trend-legend{display:flex;flex-wrap:wrap;gap:7rpx 18rpx;margin:5rpx 0;font-size:22rpx;color:#42634e}
+.acquisition-trend-legend>view{display:flex;align-items:center;gap:6rpx;white-space:nowrap}
+
+.partner-channel-identity{display:flex;align-items:center;gap:14rpx;min-width:0;overflow-wrap:anywhere}
+.partner-channel-tag{display:flex;align-items:center;gap:6rpx;flex:none;padding:6rpx 10rpx;border-radius:8rpx;background:#e7f0e5;color:#214c39;font-size:21rpx;line-height:1.35;white-space:nowrap}
+.partner-channel-tag-influencer{background:#f0e9f8;color:#53347c}
+.partner-channel-tag image{width:24rpx;height:24rpx;flex:none}
+.commission-policy-history{max-height:220rpx;margin-top:20rpx}.commission-policy-entry{padding:12rpx 0;border-bottom:1rpx solid #e6eee5}
+
+.partner-panel.family-report-intro{background:#194e3b;color:#e0efdb;padding:14rpx 24rpx}
+.family-report-metrics{display:flex;margin-top:18rpx;text-align:center}
+.family-report-metrics>view{flex:1;min-width:0;color:#4d6b5b;font-size:23rpx}
+.family-report-metrics>view+view{border-left:1rpx solid #e6ede5}
+.family-report-metrics text{display:block}
+.family-report-metrics text+text{margin-top:6rpx;color:#173a2b;font-weight:700;font-size:29rpx}
+.management-report-radar.family-report-radar-a{width:280px;height:200px;margin:12rpx auto 0}
+
+.partner-guide-mask{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:32rpx;background:rgba(16,40,29,.58)}
+.partner-guide-card{width:100%;max-width:620rpx;box-sizing:border-box;background:#fff;border-radius:32rpx;padding:34rpx;color:#173f32}
+.partner-guide-success{text-align:center}
+.partner-guide-check{margin:0 auto 14rpx;width:66rpx;height:66rpx;line-height:66rpx;border-radius:50%;background:#e4f3d9;font-size:36rpx}
+.partner-guide-title{font-size:36rpx;font-weight:750;margin-bottom:18rpx}
+.partner-guide-caption{font-size:26rpx;line-height:1.5;color:#476456;margin:14rpx 0}
+.partner-guide-feature{padding:14rpx 18rpx;margin:8rpx 0;border-radius:14rpx;background:#f4f7f0;color:#4b6256;font-size:28rpx}
+.partner-guide-current{background:#e5f7d5;color:#17442e;font-weight:750;box-shadow:inset 0 0 0 2rpx #8ab879}
+button.partner-main.partner-guide-action{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:340rpx;height:auto;min-height:72rpx;margin:16rpx auto 0;padding:12rpx 20rpx;line-height:1.3;text-align:center}
+
+.agency-name-card{display:flex;align-items:center;gap:18rpx;margin:0 0 18rpx;padding:20rpx 24rpx;border-radius:22rpx;background:#d1e8cb;border:1rpx solid #b9d7b2;color:#183c2e}
+.agency-name-icon{display:flex;align-items:center;justify-content:center;flex:none;width:58rpx;height:58rpx;border-radius:50%;background:#eef6e9}
+.agency-name-icon image{width:32rpx;height:32rpx}
+.agency-name-text{min-width:0;font-size:34rpx;font-weight:750;overflow-wrap:anywhere}
+.agency-income-card .agency-income-row{gap:18rpx}
+.agency-income-copy{flex:1;min-width:0}
+.agency-income-card .revenue-primary{font-size:52rpx;line-height:1.15;overflow-wrap:anywhere;margin:8rpx 0}
+.agency-income-ring{flex:none;background:#dce9df}
+
+button.influencer-delete{color:#a83f3f;background:#faeeea;flex:none}
+
+.influencer-partner-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.influencer-partner-actions{display:flex;justify-content:flex-end;align-items:center;gap:16rpx;flex:none;margin-left:12rpx;white-space:nowrap}
+.influencer-partner-actions button{margin:0}
+
+.agency-member-columns{display:flex;align-items:flex-start;justify-content:space-between;gap:24rpx;margin:16rpx 0 22rpx}
+.agency-member-columns>view{flex:1;min-width:0;overflow-wrap:anywhere}
+.agency-member-founder{text-align:right;font-size:30rpx;font-weight:650}
+.agency-founder-label{font-size:32rpx;font-weight:750;color:#21523a}
+.partner-panel.agency-guide-highlight{position:relative;z-index:1001;overflow:visible;box-shadow:0 0 0 4rpx #baff46}
+.agency-guide-highlight .permission-entry[disabled]{opacity:1;color:inherit;background:transparent}
+.agency-guide-tooltip{position:absolute;left:0;right:0;bottom:calc(100% + 18rpx);padding:26rpx;background:#fff;color:#173f32;border-radius:24rpx;box-shadow:0 8rpx 28rpx rgba(16,40,29,.2)}
+.agency-guide-tooltip::after{content:'';position:absolute;left:36rpx;top:100%;border:12rpx solid transparent;border-top-color:#fff}
+.partner-guide-mask .partner-first-invite-card{max-width:680rpx;padding:48rpx 36rpx}
+.partner-first-invite-card .partner-guide-title{font-size:42rpx}
+.partner-first-invite-card .partner-guide-caption{font-size:29rpx}
+.partner-first-invite-card button.partner-main.partner-guide-action{min-height:88rpx;margin-top:24rpx}
+
+.family-performance-summary{margin-top:12rpx;padding:16rpx 20rpx;background:#eef5eb;border-radius:16rpx;color:#193c30}
+.family-performance-summary>view{display:flex;justify-content:space-between;align-items:center;gap:12rpx;font-size:27rpx;font-weight:700}
+.family-performance-summary>view+view{margin-top:8rpx;color:#4f6c5e;font-size:23rpx;font-weight:400}
+.family-performance-summary text+text{flex-shrink:0}
+
+.family-report-trend{display:block;width:100%;height:145px}
+.family-report-intro .partner-section-title{color:#fff;font-size:38rpx;font-weight:700;margin:4rpx 0}
+.family-report-intro .partner-caption,.family-report-brand{color:#e0efdb;font-size:23rpx}
+.family-report-metrics{gap:12rpx}
+.family-report-metrics>view{display:flex;align-items:center;justify-content:space-between;gap:6rpx;background:#dcecd9;padding:14rpx 12rpx;border-radius:14rpx}
+.family-report-metrics>view+view{background:#f3ebd4;border-left:0}
+.family-report-metrics text+text{margin:0}
+.family-report-rules{padding-bottom:12rpx}
+
+
+.partner-result-notice{display:flex;align-items:center;gap:14rpx;width:100%;box-sizing:border-box;padding:16rpx;background:#eef5eb;border-radius:16rpx;color:#264b3b;font-size:26rpx;line-height:1.45;overflow-wrap:anywhere}
+.partner-result-icon{display:flex;align-items:center;justify-content:center;flex:0 0 36rpx;height:36rpx;border-radius:50%;background:#dcebd9;color:#285a40;font-weight:700}
+
+.platform-pending-tail{display:flex;align-items:center;gap:12rpx;flex:none}.platform-pending-badge{border-radius:12rpx;padding:5rpx 12rpx;background:#faedce;color:#674815;font-size:22rpx;line-height:1.35;white-space:nowrap}
+
+.partner-household-metrics>view:first-child{padding-right:14rpx}.partner-household-metrics>view+view{padding-left:14rpx;border-left:1rpx solid #e3ece3;text-align:right}

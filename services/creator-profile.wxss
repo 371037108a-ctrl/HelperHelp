@@ -61,3 +61,7 @@ button.invite-entry-close,button.member-review-close,button.daily-board-close,bu
 @keyframes invite-hint-plus{0%,100%{background:#e4efda;color:#3e6744;box-shadow:0 0 0 0 rgba(159,204,92,0);}45%,60%{background:#c4f172;color:#254c32;box-shadow:0 0 0 9rpx rgba(159,204,92,.18);}}
 @media(prefers-reduced-motion:reduce){.app .invite-task-hint.hint-a.is-highlighting,.app .invite-task-hint.hint-a.is-highlighting .invite-hint-symbol{animation:none;}}
 
+
+
+.creator-profile-referral{margin-top:18rpx;padding:16rpx 22rpx;border:1rpx solid #dbe8d7;border-radius:18rpx;background:#fff}
+.creator-referral-optional{color:#ad3939}

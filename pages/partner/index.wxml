@@ -1,17 +1,228 @@
-<view class="partner-page">
-  <view wx:if="{{offline && !house}}" class="partner-panel">
+
+<view wx:if="{{partnerBindingSuccess || partnerFirstInviteOpen}}" class="partner-guide-mask" catchtouchmove="noop">
+ <view wx:if="{{partnerBindingSuccess}}" class="partner-guide-card partner-guide-success" role="alert">
+  <view class="partner-guide-check">✓</view><view class="partner-guide-title">綁定成功</view>
+  <view class="partner-guide-caption">{{managementInvite === 'influencer' ? '即將進入大 V 專區' : '即將返回機構專區'}}</view>
+ </view>
+ <view wx:else class="partner-guide-card partner-guide-success partner-first-invite-card">
+  <view class="partner-guide-title">開始邀請客戶</view>
+  <view class="partner-guide-caption">產生專屬推薦碼，再轉發給雇主建立家庭。</view>
+  <button class="partner-main partner-guide-action" bindtap="closePartnerFirstInvite">開始邀請</button>
+ </view>
+</view>
+<view wx:if="{{(scope === 'agency' || scope === 'influencer') && partnerGuideStep}}" class="partner-guide-mask" catchtouchmove="noop"></view>
+<view class="partner-page {{sample ? 'partner-sample-page' : ''}}">
+  <view wx:if="{{offline && !house && !sample}}" class="partner-panel">
     <view class="partner-section-title">離線測試 · 示例資料</view>
     <button class="partner-light" data-role="platform" bindtap="changeTestRole">創建人管理</button><button class="partner-light" data-role="approver" bindtap="changeTestRole">審批人管理</button>
     <button class="partner-light" data-role="agency" bindtap="changeTestRole">機構專區</button>
     <button class="partner-light" data-role="visitor" bindtap="changeTestRole">未授權帳號</button>
   </view>
-  <view wx:if="{{house || agency}}" class="partner-heading">
+  <view wx:if="{{familyReport || permissionPage || managementInvite || platformSection || platformCategory || (scope === 'influencer' && influencerMode)}}" class="partner-heading partner-subheading">
+    <button class="partner-header-back" aria-label="返回" bindtap="backManagementHeader"><view class="partner-header-chevron"></view></button>
+    <view class="partner-header-title">{{familyReport ? '家庭月報' : (managementInvite === 'influencer' ? '合作大V' : (managementInvite ? (inviteDone ? (managementInvite === 'agency' ? '綁定完成' : '已提交申請') : (managementInvite === 'agency' ? '綁定機構管理員' : '申請成為審批人')) : (permissionTitle || platformSectionTitle || platformCategoryTitle || influencerModeTitle)))}}</view>
+    <view wx:if="{{familyReport}}" class="partner-month management-report-month">{{familyReport.month}}</view>
+    <picker wx:elif="{{!permissionPage && !managementInvite && platformSection !== 'referral' && platformSection !== 'families' && platformSection !== 'removalNotices' && platformSection !== 'freeUseCodes' && ((scope !== 'influencer' && platformSection !== 'influencerOverview') || influencerMode === 'data')}}" class="partner-header-picker" mode="date" fields="month" end="{{currentMonth}}" value="{{month}}" bindchange="changeMonth"><view class="partner-month">{{month}} ▾</view></picker>
+  </view>
+  <view wx:elif="{{scope === 'influencer'}}" class="partner-heading partner-subheading">
+    <view class="partner-header-title">大V入口</view>
+    <picker class="partner-header-picker" mode="date" fields="month" end="{{currentMonth}}" value="{{month}}" bindchange="changeMonth"><view class="partner-month">{{month}} ▾</view></picker>
+  </view>
+  <view wx:elif="{{house || agency}}" class="partner-heading">
     <view class="partner-caption">HelperHelp</view>
-    <view class="partner-title">{{house ? (lang === 'en' ? 'Helper services' : '佣工服務與月報') : agency}}</view>
+    <view class="partner-title">{{house ? (lang === 'en' ? 'Helper services' : '佣工服務與月報') : (scope === 'agency' ? '機構管理' : agency)}}</view>
     <picker wx:if="{{!house}}" mode="date" fields="month" end="{{currentMonth}}" value="{{month}}" bindchange="changeMonth"><view class="partner-month">{{month}} ▾</view></picker>
   </view>
   <view wx:if="{{error}}" class="partner-error" role="alert">{{error}}<button class="partner-light" bindtap="load">{{lang === 'en' ? 'Retry' : '重試'}}</button></view>
   <view wx:if="{{loading}}" class="partner-loading">{{lang === 'en' ? 'Loading…' : '載入中…'}}</view>
+  <view wx:if="{{managementInvite === 'influencer'}}" class="partner-panel permission-card">
+    <view class="partner-section-title">{{inviteDone ? '綁定完成' : '接受大 V 合作邀請'}}</view>
+    <view wx:if="{{inviteDone}}" class="partner-result-notice" role="status">
+      <text class="partner-result-icon" aria-hidden="true">✓</text><text>{{invitePartnerName}}</text>
+    </view>
+    <view wx:else class="partner-caption">使用目前的微信帳號綁定合作入口。</view>
+    <button wx:if="{{inviteDone}}" class="partner-main permission-wide" data-influencer="{{true}}" bindtap="leaveInvite">進入大V入口</button>
+    <button wx:else class="partner-main permission-wide" bindtap="submitManagementInvite" disabled="{{busy}}">確認綁定</button>
+    <view wx:if="{{inviteError}}" class="partner-error">{{inviteError}}</view>
+  </view>
+  <view wx:elif="{{managementInvite}}" class="partner-panel permission-card partner-form">
+    <block wx:if="{{!inviteDone}}">
+      <view class="partner-section-title">申請資料</view>
+      <view class="permission-label">姓名 <text>*</text></view>
+      <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="inviteName" maxlength="40" value="{{inviteName}}" bindinput="input" placeholder="輸入真實姓名"/>
+      <view class="partner-caption">{{managementInvite === 'agency' ? '提交成功後，即可進入機構專區。' : '提交後等待平台創建人確認。'}}</view>
+      <button class="partner-main permission-wide" disabled="{{busy || !inviteName}}" bindtap="submitManagementInvite">{{managementInvite === 'agency' ? '確認綁定' : '提交申請'}}</button>
+      <view wx:if="{{inviteError}}" class="partner-error">{{inviteError}}</view>
+    </block>
+    <block wx:else>
+      <view class="partner-result-notice" role="status">
+        <text class="partner-result-icon" aria-hidden="true">✓</text>
+        <text>{{managementInvite === 'agency' ? '機構管理員已綁定。' : '已提交申請，等待創建人確認授權。'}}</text>
+      </view>
+      <button class="partner-main permission-wide" data-agency="{{managementInvite === 'agency'}}" bindtap="leaveInvite">{{managementInvite === 'agency' ? '進入機構專區' : '返回'}}</button>
+    </block>
+  </view>
+  <block wx:if="{{permissionPage && !error}}">
+    <view wx:if="{{permissionError}}" class="partner-error">{{permissionError}}<button class="partner-light" bindtap="loadPermissions">重試</button></view>
+    <view wx:if="{{permissionLoading}}" class="partner-loading">載入中…</view>
+    <block wx:if="{{permissionPage === 'access'}}">
+      <view wx:if="{{role === 'platform'}}" class="partner-panel permission-card permission-entry-card"><button class="partner-nav-row permission-entry" data-page="approvers" bindtap="openPermission"><view><view>審批人管理</view><view class="partner-caption">邀請、確認與管理審批人</view></view><text>›</text></button></view>
+      <view class="partner-panel permission-card permission-entry-card"><button class="partner-nav-row permission-entry" data-page="organizations" bindtap="openPermission"><view><view>機構權限管理</view><view class="partner-caption">新建合作與管理機構權限</view></view><text>›</text></button></view>
+    </block>
+    <view wx:if="{{permissionPage === 'influencers'}}" class="partner-panel permission-card">
+      <button class="partner-nav-row" bindtap="openInfluencerForm"><text>新建大 V 合作</text><text>›</text></button>
+      <button class="partner-nav-row" data-page="influencerDirectory" bindtap="openPermission"><text>已有大 V 合作</text><text>›</text></button>
+    </view>
+    <view wx:if="{{permissionPage === 'influencerDirectory'}}" class="partner-panel permission-card">
+      <view wx:if="{{!busy && !influencerPartners.length}}" class="partner-caption">暫無大 V 合作</view>
+      <view wx:for="{{influencerPartners}}" wx:key="id" class="management-value-row">
+        <view class="influencer-partner-copy"><view><view>{{item.name}}</view><view class="partner-caption">{{item.contactMethod}}</view><view class="partner-caption">審批人 {{item.approvalName || '未記錄'}} · {{item.approvalTime || '未記錄'}}</view></view></view><view class="influencer-partner-actions">
+        <text wx:if="{{item.bound}}" class="permission-status">已合作</text>
+        <button wx:else class="partner-light permission-compact" data-id="{{item.id}}" bindtap="issueInfluencerInvite" disabled="{{busy}}">補發綁定碼</button>
+        <button class="partner-light permission-compact influencer-delete" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="deleteInfluencerPartner" disabled="{{busy}}">刪除</button></view>
+      </view>
+    </view>
+    <block wx:if="{{permissionPage === 'approvers'}}">
+      <view class="partner-panel permission-card">
+        <view class="partner-section-title">邀請新審批人</view>
+        <button class="partner-nav-row permission-entry" data-kind="approver" bindtap="issuePermissionCode" disabled="{{busy}}"><view><view>產生邀請碼</view><view class="partner-caption">請對方掃碼提交申請</view></view><text>›</text></button>
+        <button class="partner-nav-row permission-entry" data-page="approval" bindtap="openPermission"><view><view>審批確認</view><view class="partner-caption">查看待確認與我已授權</view></view><text class="permission-status">{{approverRoster.pending.length || 0}} 待確認</text></button>
+      </view>
+      <view class="partner-panel permission-card">
+        <view class="partner-section-title">已有審批人</view>
+        <view wx:if="{{!permissionLoading && !approverRoster.members.length}}" class="partner-caption">目前沒有已授權的審批人</view>
+        <block wx:for="{{approverRoster.members}}" wx:key="id"><template is="permissionMember" data="{{item}}"/></block>
+      </view>
+    </block>
+    <block wx:if="{{permissionPage === 'approval'}}">
+      <view class="permission-tabs"><button class="{{permissionTab === 'pending' ? 'selected' : ''}}" data-tab="pending" bindtap="permissionTab">待確認（{{approverRoster.pending.length || 0}}）</button><button class="{{permissionTab === 'authorized' ? 'selected' : ''}}" data-tab="authorized" bindtap="permissionTab">我已授權（{{approverRoster.members.length || 0}}）</button></view>
+      <view class="partner-panel permission-card" wx:if="{{permissionTab === 'pending'}}">
+        <view wx:if="{{!permissionLoading && !approverRoster.pending.length}}" class="partner-caption">目前沒有待確認申請</view>
+        <view wx:for="{{approverRoster.pending}}" wx:key="id" class="permission-item"><text>{{item.name}}</text><view wx:if="{{item.dateLabel}}" class="partner-caption">申請時間 · {{item.dateLabel}}</view><view class="revenue-actions"><button class="partner-light" data-id="{{item.id}}" data-operation="reject" bindtap="updateApproverPermission">拒絕申請</button><button class="partner-main" data-id="{{item.id}}" data-operation="grant" bindtap="updateApproverPermission">確認授權</button></view></view>
+      </view>
+      <view class="partner-panel permission-card" wx:else>
+        <view wx:if="{{!permissionLoading && !approverRoster.members.length}}" class="partner-caption">目前沒有已授權的審批人</view>
+        <block wx:for="{{approverRoster.members}}" wx:key="id"><template is="permissionMember" data="{{item}}"/></block>
+      </view>
+    </block>
+    <view wx:if="{{permissionPage === 'organizations'}}" class="partner-panel permission-card">
+      <button class="partner-nav-row permission-entry" bindtap="openAgencyForm"><view><view>新建機構合作</view><view class="partner-caption">填寫機構資料並產生綁定碼</view></view><text>›</text></button>
+      <button class="partner-nav-row permission-entry" data-page="directory" bindtap="openPermission"><view><view>已有機構合作</view><view class="partner-caption">查看機構與管理員</view></view><text>›</text></button>
+      <button wx:if="{{role === 'platform'}}" class="partner-nav-row" data-page="review" bindtap="openPermission"><text>機構權限審核</text><text>{{permissionDirectory.pending.length || 0}} 待確認 ›</text></button>
+    </view>
+    <view wx:if="{{permissionPage === 'directory'}}" class="partner-panel permission-card">
+      <view wx:if="{{!permissionLoading && !permissionDirectory.agencies.length}}" class="partner-caption">目前沒有合作機構</view>
+      <button wx:for="{{permissionDirectory.agencies}}" wx:key="id" class="partner-nav-row permission-org" data-page="organization" data-id="{{item.id}}" bindtap="openPermission">
+        <view><view>{{item.name}}</view><view class="partner-caption">{{item.memberLabel}}</view><view class="partner-caption">審批人 {{item.approvalName || '未記錄'}} · {{item.approvalTime || '未記錄'}}</view></view><text>›</text>
+      </button>
+    </view>
+    <block wx:if="{{permissionPage === 'organization' && selectedOrganization}}">
+      <view class="partner-panel permission-card"><view class="partner-section-title">{{selectedOrganization.name}}</view><view class="partner-caption">聯絡人 {{selectedOrganization.contact}} · {{selectedOrganization.phone}}</view></view>
+      <view class="partner-panel permission-card"><view class="partner-section-title">管理員</view>
+        <view wx:for="{{selectedOrganization.members}}" wx:key="id" class="permission-item permission-inline"><view>{{item.name}} <text wx:if="{{item.founder}}" class="revenue-cycle">♙ 創始管理員</text></view><button class="partner-light permission-compact" disabled="{{item.pending}}" data-step="request" data-kind="member" data-id="{{item.id}}" bindtap="updateAgencyRemoval">{{item.pending ? '待審核' : '申請移除'}}</button></view>
+        <button wx:if="{{!selectedOrganization.members.length}}" class="partner-main permission-wide" data-kind="reissue" data-id="{{selectedOrganization.id}}" bindtap="issuePermissionCode">重新產生機構碼</button>
+      </view>
+      <view class="partner-panel permission-card"><view class="partner-section-title">機構狀態</view><button class="partner-light permission-wide" disabled="{{selectedOrganization.pending}}" data-step="request" data-kind="agency" bindtap="updateAgencyRemoval">{{selectedOrganization.pending ? '機構移除待審核' : '申請移除機構'}}</button></view>
+    </block>
+    <view wx:if="{{permissionPage === 'review'}}" class="partner-panel permission-card">
+      <view class="partner-section-title">待確認</view>
+      <view wx:if="{{!permissionLoading && !permissionDirectory.pending.length}}" class="partner-caption">目前沒有待確認的移除申請</view>
+      <view wx:for="{{permissionDirectory.pending}}" wx:key="id" class="permission-item">
+        <view>{{item.kind === 'agency' ? '移除合作機構' : '移除管理員'}} · {{item.agency}}</view><view wx:if="{{item.kind === 'member'}}" class="partner-caption">{{item.name}}</view>
+        <view class="revenue-actions"><button class="partner-light" data-step="reject" data-id="{{item.id}}" bindtap="updateAgencyRemoval">退回申請</button><button class="partner-main" data-step="approve" data-id="{{item.id}}" bindtap="updateAgencyRemoval">批准移除</button></view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{scope === 'agency' && ownOrganization && !error && !platformSection}}" class="partner-panel permission-card">
+    <view class="partner-section-title">機構與管理員</view>
+    <view class="agency-member-columns">
+      <view class="agency-member-list"><view class="partner-caption">管理員</view><block wx:for="{{ownOrganization.members}}" wx:key="index"><view wx:if="{{!item.founder}}">{{item.name}}</view></block></view>
+      <view class="agency-member-founder"><view class="agency-founder-label">創始管理員</view><block wx:for="{{ownOrganization.members}}" wx:key="index"><view wx:if="{{item.founder}}">{{item.name}}</view></block></view>
+    </view>
+    <button wx:if="{{ownOrganization.canInvite}}" class="partner-main permission-wide" data-kind="delegate" data-id="{{ownOrganization.id}}" bindtap="issuePermissionCode">新增管理員</button>
+    <view wx:if="{{readOnly}}" class="partner-caption">僅查看機構資訊</view>
+  </view>
+  <view wx:if="{{businessCode || showBusinessExampleCode}}" class="revenue-mask">
+    <view class="revenue-dialog permission-dialog management-qr-dialog">
+      <view class="permission-inline management-dialog-heading"><view class="partner-section-title">雇主推薦碼</view><button class="permission-close" aria-label="關閉" bindtap="closeBusinessCode">×</button></view>
+      <view class="partner-caption">{{businessAgencyName}}</view>
+      <block wx:if="{{businessCode}}">
+        <image class="permission-qr" src="{{businessCode.file}}" mode="aspectFit"/>
+        <view class="revenue-actions"><button class="partner-light" bindtap="saveBusinessCode">保存圖片</button><button class="partner-main" open-type="share" data-share="referral">轉發到微信</button></view>
+      </block>
+      <view wx:else class="permission-example-qr"><text>▦</text><view>推薦碼示例</view></view>
+    </view>
+  </view>
+  <block wx:if="{{familyReport}}">
+    <view class="partner-panel family-report-intro">
+      <view class="family-report-brand">HelperHelp <text wx:if="{{familyReport.example}}">◇ 示例</text></view>
+      <view class="partner-section-title">月度佣工滿意度報告</view>
+      <view>{{familyReport.name}} · {{familyReport.month}}</view>
+      <view wx:if="{{familyReport.helperName}}" class="partner-caption">佣工 {{familyReport.helperName}}</view>
+    </view>
+    <view class="partner-panel">
+      <view class="partner-section-title">本月概況</view>
+      <view class="family-report-metrics">
+        <view><text>佣工滿意度</text><text>{{familyReport.answer}}</text></view>
+        <view><text>換佣可能</text><text>{{familyReport.opportunity}}</text></view>
+      </view>
+    </view>
+    <view class="partner-panel">
+      <view class="partner-section-title">五維表現</view>
+      <canvas wx:if="{{familyReport.axes.length === 5}}" canvas-id="family-report-radar" class="management-report-radar family-report-radar-a"></canvas>
+      <view wx:else class="partner-caption">資料不足</view>
+      <view class="family-performance-summary">
+        <view><text>月度表現分</text><text>{{familyReport.performanceLabel}}</text></view>
+        <view class="partner-caption">佣工本月平均得分</view>
+      </view>
+      <view class="family-performance-summary" style="background:#e2eee5"><view><text>所有佣工平均得分</text><text>{{familyReport.averageLabel}}</text></view></view>
+    </view>
+    <view class="partner-panel">
+      <canvas id="family-trend-satisfaction" canvas-id="family-trend-satisfaction" class="family-report-trend"></canvas>
+    </view>
+    <view class="partner-panel">
+      <canvas id="family-trend-averageScore" canvas-id="family-trend-averageScore" class="family-report-trend"></canvas>
+    </view>
+    <view class="partner-panel family-report-rules">
+      <view class="partner-section-title">五維評分說明</view>
+      <view wx:for="{{familyReport.axes}}" wx:key="name" class="management-value-row">
+        <view><view>{{item.name}}</view><view wx:if="{{item.description}}" class="partner-caption">{{item.description}}</view></view>
+        <text>{{item.value == null ? '—' : item.value + ' / 100'}}</text>
+      </view>
+    </view>
+    <canvas canvas-id="family-report-export" style="position:absolute;left:-9999px;width:360px;height:{{familyReport.exportHeight}}px"></canvas>
+    <view class="revenue-actions"><button class="partner-light" data-mode="save" bindtap="exportFamilyReport">生成圖片並保存</button><button class="partner-main" data-mode="share" bindtap="exportFamilyReport">轉發到微信</button></view>
+  </block>
+  <view wx:if="{{trialSettings}}" class="revenue-mask"><view class="revenue-dialog permission-dialog partner-form">
+    <view class="permission-inline"><view class="partner-section-title">機構免費試用</view><button class="permission-close" bindtap="closeTrialSettings" aria-label="關閉">×</button></view>
+    <picker range="{{trialAgencies}}" range-key="name" bindchange="selectTrialAgency"><view class="partner-input">{{trialAgency.name || '選擇機構'}}　⌄</view></picker>
+    <view class="permission-label">免費試用天數</view><input class="partner-input" placeholder-class="partner-input-placeholder" type="number" maxlength="3" data-field="trialDays" value="{{trialDays}}" bindinput="setBusinessInput"/>
+    <view class="revenue-actions"><button wx:for="{{[30,60,90]}}" wx:key="*this" class="partner-light" data-days="{{item}}" bindtap="setTrialPreset">{{item}} 天</button></view>
+    <view class="partner-caption">只套用於後續首次登記的家庭。</view>
+    <button class="partner-main permission-wide" bindtap="saveTrialSettings" disabled="{{busy || !trialAgency}}">儲存試用設定</button>
+  </view></view>
+  <view wx:if="{{permissionDialog}}" class="revenue-mask">
+    <view class="revenue-dialog permission-dialog {{permissionDialog === 'code' ? 'management-qr-dialog' : 'partner-form'}}">
+      <view class="permission-inline management-dialog-heading"><view class="partner-section-title">{{permissionDialog === 'influencerForm' ? '新建大 V 合作' : (permissionDialog === 'agencyForm' ? '新建機構合作' : permissionCodeTitle)}}</view><button class="permission-close" aria-label="關閉" bindtap="closePermissionDialog">×</button></view>
+      <block wx:if="{{permissionDialog === 'influencerForm'}}">
+        <view class="permission-label">大 V 名稱 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" placeholder="輸入大 V 名稱" data-field="name" maxlength="60" value="{{influencerForm.name}}" bindinput="updateInfluencerForm"/>
+        <view class="permission-label">聯絡方式 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" placeholder="輸入電話或電郵" data-field="contactMethod" maxlength="120" value="{{influencerForm.contactMethod}}" bindinput="updateInfluencerForm"/>
+        <view class="revenue-actions"><button class="partner-light" bindtap="closePermissionDialog">取消</button><button class="partner-main" bindtap="issueInfluencerInvite" disabled="{{busy || !influencerForm.name || !influencerForm.contactMethod}}">確認並發碼</button></view>
+      </block>
+      <block wx:elif="{{permissionDialog === 'agencyForm'}}">
+        <view class="permission-label">機構名稱 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" placeholder="輸入機構名稱" data-field="name" bindinput="updateAgencyForm" maxlength="60" value="{{agencyForm.name}}"/>
+        <view class="permission-label">聯絡人 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" placeholder="輸入聯絡人姓名" data-field="contact" bindinput="updateAgencyForm" maxlength="80" value="{{agencyForm.contact}}"/>
+        <view class="permission-label">聯絡電話 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" type="tel" placeholder="輸入電話號碼" data-field="contactMethod" bindinput="updateAgencyForm" maxlength="30" value="{{agencyForm.contactMethod}}"/>
+        <view class="revenue-actions"><button class="partner-light" bindtap="closePermissionDialog">取消</button><button class="partner-main" data-kind="agency" bindtap="issuePermissionCode" disabled="{{busy || !agencyForm.name || !agencyForm.contact || !agencyForm.contactMethod}}">確認並綁定</button></view>
+      </block>
+      <block wx:else>
+        <view class="partner-caption">請對方掃碼，邀請碼 30 分鐘內有效。</view>
+        <image class="permission-qr" src="{{permissionCodeImage}}" mode="aspectFit"/>
+        <view class="revenue-actions"><button class="partner-light" bindtap="savePermissionCode">保存</button><button wx:if="{{permissionCodeShareAsImage}}" class="partner-main" bindtap="sharePermissionCodeImage">轉發到微信</button><button wx:else class="partner-main" open-type="share" data-share="management">轉發到微信</button></view>
+      </block>
+    </view>
+  </view>
   <block wx:if="{{!loading && house && canManage}}">
     <view wx:if="{{agency}}" class="partner-panel">
       <view class="partner-section-title">{{agency}}</view>
@@ -26,24 +237,68 @@
       <text class="partner-caption" wx:elif="{{lead && (lead.status === 'assigned' || lead.status === 'in_progress')}}">{{lang === 'en' ? 'Enquiry sent to the agency' : '查詢已送到合作機構'}}</text>
       <block wx:if="{{!lead || lead.status === 'proposed' || lead.status === 'withdrawn'}}">
         <view class="partner-caption" wx:if="{{lead.candidate || agency}}">{{lead.candidate || agency}}</view>
-        <input wx:if="{{lead.candidate || agency}}" class="partner-input" data-field="contact" value="{{contact}}" maxlength="80" bindinput="input" placeholder="{{lang === 'en' ? 'WeChat ID or phone number' : '微信號或電話'}}"/>
+        <input wx:if="{{lead.candidate || agency}}" class="partner-input" placeholder-class="partner-input-placeholder" data-field="contact" value="{{contact}}" maxlength="80" bindinput="input" placeholder="{{lang === 'en' ? 'WeChat ID or phone number' : '微信號或電話'}}"/>
         <button class="partner-main" disabled="{{busy}}" bindtap="requestLead">{{lang === 'en' ? 'Request a consultation' : '發起服務查詢'}}</button>
       </block>
       <button wx:if="{{lead && lead.status !== 'withdrawn'}}" class="partner-light" disabled="{{busy}}" bindtap="withdraw">{{lang === 'en' ? 'Withdraw enquiry' : '撤回查詢'}}</button>
     </view>
   </block>
 
-  <block wx:if="{{!loading && !error && !house && agency}}">
-    <view wx:if="{{role !== 'platform' && role !== 'approver'}}" class="partner-summary">
+  <block wx:if="{{!familyReport && (scope === 'influencer' || platformSection === 'influencerOverview')}}">
+    <view wx:if="{{influencerExample}}" class="partner-sample-mark">◇ 示例</view>
+    <view wx:if="{{scope !== 'influencer' && !influencerExample}}" class="partner-panel">
+      <picker wx:if="{{influencerPartners.length > 1}}" range="{{influencerPartners}}" range-key="name" bindchange="changeInfluencerChannel"><view class="management-value-row management-agency-picker"><view class="partner-channel-identity"><view class="partner-channel-tag partner-channel-tag-influencer"><image src="/assets/icons/generic-star.png" mode="aspectFit"/>合作大 V</view><text>{{influencerOverview.name || '選擇合作大 V'}}</text></view><text>⌄</text></view></picker>
+      <view wx:elif="{{influencerPartners.length === 1}}" class="management-value-row management-agency-picker"><view class="partner-channel-identity"><view class="partner-channel-tag partner-channel-tag-influencer"><image src="/assets/icons/generic-star.png" mode="aspectFit"/>合作大 V</view><text>{{influencerPartners[0].name}}</text></view></view>
+      <view wx:elif="{{!busy}}" class="partner-caption">{{influencerMode === 'referral' ? '暫無大 V 合作' : '暫無已綁定的大 V 合作'}}</view>
+    </view>
+    <view wx:if="{{influencerLoading}}" class="partner-loading">載入中…</view>
+    <view wx:elif="{{influencerError}}" class="partner-error">{{influencerError}}<button class="partner-light" bindtap="retryInfluencerOverview">重試</button></view>
+    <block wx:elif="{{influencerOverview}}">
+      <view wx:if="{{scope === 'influencer' || influencerExample}}" class="partner-panel">
+        <view class="partner-channel-identity"><view class="partner-channel-tag partner-channel-tag-influencer"><image src="/assets/icons/generic-star.png" mode="aspectFit"/>合作大 V</view><text>{{influencerOverview.name}}</text></view>
+      </view>
+      <block wx:if="{{scope === 'influencer' && !influencerMode}}">
+        <template is="partnerIncomeCard" data="{{dashboard:{chart:influencerOverview.commissionChart,families:influencerOverview.familyCount,newFamilies:influencerOverview.monthlyCount} }}"/>
+      <view id="influencer-guide-1" class="partner-panel {{partnerGuideStep === 1 ? 'agency-guide-highlight' : ''}}" style="background:#baff46"><button class="partner-nav-row permission-entry" data-mode="referral" bindtap="openInfluencerSection" disabled="{{partnerGuideStep > 0}}"><view><view>用戶推薦碼</view><view class="partner-caption">產生專屬雇主推薦碼</view></view><text>›</text></button><view wx:if="{{partnerGuideStep === 1}}" class="agency-guide-tooltip"><view class="partner-guide-title">用戶推薦碼</view><view class="partner-guide-caption">產生專屬推薦碼，轉發給雇主。雇主掃碼建立家庭後，會歸入你的渠道。</view><button class="partner-main partner-guide-action" bindtap="advancePartnerGuide">下一步</button></view></view>
+      <view id="influencer-guide-2" class="partner-panel {{partnerGuideStep === 2 ? 'agency-guide-highlight' : ''}}"><button class="partner-nav-row permission-entry" data-mode="families" bindtap="openInfluencerSection" disabled="{{partnerGuideStep > 0}}"><view><view>用戶管理</view><view class="partner-caption">查看推薦家庭名單</view></view><text>›</text></button><view wx:if="{{partnerGuideStep === 2}}" class="agency-guide-tooltip"><view class="partner-guide-title">用戶管理</view><view class="partner-guide-caption">查看由你的渠道推薦加入的家庭名單。</view><button class="partner-main partner-guide-action" bindtap="advancePartnerGuide">下一步</button></view></view>
+      <view id="influencer-guide-3" class="partner-panel {{partnerGuideStep === 3 ? 'agency-guide-highlight' : ''}}"><button class="partner-nav-row permission-entry" data-mode="data" bindtap="openInfluencerSection" disabled="{{partnerGuideStep > 0}}"><view><view>用戶數據</view><view class="partner-caption">查看收款與分成</view></view><text>›</text></button><view wx:if="{{partnerGuideStep === 3}}" class="agency-guide-tooltip"><view class="partner-guide-title">用戶數據</view><view class="partner-guide-caption">查看所選月份的收款、佣金與分成。</view><button class="partner-main partner-guide-action" bindtap="advancePartnerGuide">完成引導</button></view></view>
+      </block>
+      <view wx:if="{{influencerMode === 'referral'}}" class="partner-panel partner-form">
+            <view class="partner-section-title">雇主推薦碼</view>
+            <view wx:if="{{influencerExample}}" class="partner-caption">雇主掃碼並建立家庭後，會記錄推薦歸屬。</view>
+            <button wx:if="{{influencerExample}}" class="partner-main permission-wide" bindtap="openBusinessExampleCode">查看推薦碼示例</button>
+            <block wx:elif="{{influencerOverview}}">
+              <view class="permission-label">雇主姓名 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" maxlength="60" data-field="businessEmployerName" value="{{businessEmployerName}}" bindinput="setBusinessInput"/>
+              <view class="permission-label">佣工姓名 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" maxlength="60" data-field="businessHelperName" value="{{businessHelperName}}" bindinput="setBusinessInput"/>
+              <button class="partner-main permission-wide" bindtap="createBusinessCode" disabled="{{busy}}">生成專屬推薦碼</button>
+            </block>
+            <view wx:else class="partner-caption">暫無可用渠道</view>
+      </view>
+      <view wx:if="{{influencerMode === 'families'}}" class="partner-panel"><view class="partner-section-title">推薦家庭 · {{influencerOverview.families.length}} 戶</view>
+        <view wx:if="{{!influencerOverview.families.length}}" class="partner-caption">暫無推薦家庭</view>
+        <view wx:for="{{influencerOverview.families}}" wx:key="id" class="management-value-row"><view><view>{{item.id}}</view><view class="partner-caption">{{item.dateLabel}}</view></view><button wx:if="{{!influencerOverview.deleted}}" class="partner-light permission-compact" data-id="{{item.id}}" data-record="{{item.recordId}}" bindtap="removeInfluencerFamily">移除</button></view>
+      </view>
+      <block wx:if="{{influencerMode === 'data'}}">
+        <template is="managementChartCard" data="{{title:'本月佣金收入',chart:influencerOverview.commissionChart}}"/>
+        <view class="partner-panel"><view class="partner-section-title">本月收款與分成</view>
+          <view class="partner-revenue-family"><text>分成比例</text><text>{{influencerOverview.rate}}%</text></view>
+          <view wx:for="{{influencerOverview.totals}}" wx:key="currency" class="partner-revenue-family"><text>收入 {{item.receiptsLabel}}</text><text>分成 {{item.commissionLabel}}</text></view>
+          <view wx:if="{{!influencerOverview.totals.length}}" class="partner-revenue-family"><text>收入 HK$0.00</text><text>分成 HK$0.00</text></view>
+        </view>
+      </block>
+    </block>
+  </block>
+  <block wx:if="{{!loading && !error && !house && agency && !permissionPage && !familyReport}}">
+    <view wx:if="{{role !== 'platform' && role !== 'approver' && scope !== 'agency'}}" class="partner-summary">
       <view><text>{{summary.touches}}</text>{{lang === 'en' ? 'Opens' : '推薦訪問'}}</view>
       <view><text>{{summary.referred}}</text>{{lang === 'en' ? 'New homes' : '推薦家庭'}}</view>
       <view><text>{{summary.adViews}}</text>{{lang === 'en' ? 'Ad views' : '輪播到達'}}</view>
     </view>
-    <block wx:if="{{role === 'manager' || role === 'agent'}}">
+    <block wx:if="{{scope !== 'agency' && !readOnly && (role === 'manager' || role === 'agent')}}">
       <view class="partner-panel">
         <view class="partner-section-title">{{lang === 'en' ? 'Referral links' : '機構推薦連結'}}</view>
         <view class="partner-actions">
-          <input class="partner-input" data-field="channel" value="{{channel}}" maxlength="40" bindinput="input" placeholder="{{lang === 'en' ? 'Channel or campaign' : '輸入渠道或活動'}}"/>
+          <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="channel" value="{{channel}}" maxlength="40" bindinput="input" placeholder="{{lang === 'en' ? 'Channel or campaign' : '輸入渠道或活動'}}"/>
           <button class="partner-main" disabled="{{busy}}" bindtap="createLink">{{lang === 'en' ? 'Create' : '新增'}}</button>
         </view>
         <view wx:for="{{links}}" wx:key="linkId" class="partner-link">
@@ -62,11 +317,10 @@
           <button class="partner-light" disabled="{{busy}}" bindtap="exportCsv" data-kind="report">{{lang === 'en' ? 'Report CSV' : '匯出月報'}}</button>
           <button class="partner-light" disabled="{{busy}}" bindtap="exportCsv" data-kind="referral">{{lang === 'en' ? 'Referral CSV' : '匯出推薦'}}</button>
         </view>
-        <view wx:if="{{reports.length}}" class="partner-report header"><text>{{lang === 'en' ? 'Home' : '家庭名稱'}}</text><text>{{lang === 'en' ? '1 Feedback' : '1 滿意度'}}</text><text>{{lang === 'en' ? 'N Signals' : 'N 五維'}}</text><text>{{lang === 'en' ? 'Potential' : '換佣可能'}}</text></view>
-        <view wx:for="{{reports}}" wx:key="customerCode" class="partner-report">
-          <text class="partner-name">{{item.name}}</text><text>{{item.answerLabel}}</text><canvas type="2d" class="partner-radar" aria-label="{{item.axisLabel}}"></canvas>
-          <text class="partner-level {{item.opportunity || ''}}">{{item.levelLabel}}</text>
-        </view>
+        <button class="partner-nav-row management-report-row" data-example="{{true}}" bindtap="openFamilyReport"><text>查看月報示例</text><view class="management-report-tail"><text class="partner-sample-mark">◇ 示例</text><text>›</text></view></button>
+        <button wx:for="{{reports}}" wx:key="customerCode" class="partner-nav-row management-report-row" data-console-report="{{true}}" data-id="{{item.customerCode}}" bindtap="openFamilyReport">
+          <text>{{item.name}}</text><view class="management-report-tail"><text>{{item.answerLabel}}</text><text>›</text></view>
+        </button>
         <view wx:if="{{!reports.length}}" class="partner-caption">{{lang === 'en' ? 'No reports for this month' : '本月尚無可查看的月報'}}</view>
       </view>
       <view class="partner-panel">
@@ -82,66 +336,433 @@
         </view>
       </view>
     </block>
-    <view wx:if="{{role === 'manager'}}" class="partner-panel">
+    <view wx:if="{{scope !== 'agency' && role === 'manager' && !readOnly}}" class="partner-panel">
       <view class="partner-section-title">{{lang === 'en' ? 'Carousel ad' : '小程序輪播位'}}</view>
-      <input class="partner-input" data-field="headline" value="{{headline}}" bindinput="input" maxlength="38" placeholder="{{lang === 'en' ? 'Ad headline' : '廣告標題'}}"/>
-      <input class="partner-input" data-field="caption" value="{{caption}}" bindinput="input" maxlength="60" placeholder="{{lang === 'en' ? 'Ad caption' : '廣告副標題'}}"/>
+      <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="headline" value="{{headline}}" bindinput="input" maxlength="38" placeholder="{{lang === 'en' ? 'Ad headline' : '廣告標題'}}"/>
+      <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="caption" value="{{caption}}" bindinput="input" maxlength="60" placeholder="{{lang === 'en' ? 'Ad caption' : '廣告副標題'}}"/>
       <button class="partner-main" disabled="{{busy}}" bindtap="setAd">{{lang === 'en' ? 'Save ad' : '儲存輪播廣告'}}</button>
     </view>
-    <view wx:if="{{role === 'manager' || role === 'finance'}}" class="partner-panel">
+    <view wx:if="{{scope !== 'agency' && (role === 'manager' || role === 'finance')}}" class="partner-panel">
       <view class="partner-section-title">{{lang === 'en' ? 'Monthly commission' : '月度分成'}}</view>
-      <view wx:for="{{invoice}}" wx:key="currency" class="partner-invoice"><text>{{item.totalLabel}}</text><text>{{item.shareLabel}}</text><text class="partner-caption">{{item.status === 'paid' ? '已支付' : item.status === 'reviewed' ? '待確認' : item.status === 'confirmed' ? '待支付' : '待核對'}}</text><button wx:if="{{item.status === 'reviewed'}}" class="partner-light" data-currency="{{item.currency}}" bindtap="confirmInvoice">確認結算</button></view>
-      <button class="partner-light" data-kind="settlement" disabled="{{busy}}" bindtap="exportCsv">{{lang === 'en' ? 'Settlement CSV' : '匯出結算'}}</button>
+      <view wx:for="{{invoice}}" wx:key="currency" class="partner-invoice"><text>{{item.totalLabel}}</text><text>{{item.shareLabel}}</text><text class="partner-caption">{{item.status === 'paid' ? '已支付' : item.status === 'reviewed' ? '待確認' : item.status === 'confirmed' ? '待支付' : '待核對'}}</text><button wx:if="{{item.status === 'reviewed' && !readOnly}}" class="partner-light" data-currency="{{item.currency}}" bindtap="confirmInvoice">確認結算</button></view>
+      <button wx:if="{{!readOnly}}" class="partner-light" data-kind="settlement" disabled="{{busy}}" bindtap="exportCsv">{{lang === 'en' ? 'Settlement CSV' : '匯出結算'}}</button>
     </view>
     <block wx:if="{{platform}}">
-      <view wx:if="{{role === 'platform'}}" class="partner-panel">
+      <view wx:if="{{(role === 'platform' || role === 'approver') && !platformCategory && !platformSection}}" class="partner-panel partner-revenue-home">
+        <view class="partner-section-title">收入管理</view>
+        <button class="partner-nav-row" data-section="receipts" bindtap="openPlatformSection"><text>訂閱收入</text><view><text wx:for="{{platformTotals}}" wx:key="currency">{{item.currency}} {{item.gross}} </text><text>›</text></view></button>
+        <button class="partner-nav-row" data-section="commission" bindtap="openPlatformSection"><text>收入分成</text><view><text wx:for="{{platformTotals}}" wx:key="currency">{{item.currency}} {{item.commission}} </text><text>›</text></view></button>
+        <button wx:if="{{!sample && (role === 'platform' || role === 'approver')}}" class="partner-nav-row partner-sample-entry" bindtap="toggleRevenueSamples"><text>◇ 查看收入示例</text><text>{{revenueSamplesExpanded ? '⌃' : '⌄'}}</text></button>
+        <view wx:if="{{revenueSamplesExpanded}}" class="partner-sample-submenu">
+          <button class="partner-nav-row" data-section="receipts" bindtap="openRevenueSampleSection"><text>訂閱收入</text><view class="partner-sample-tail"><text class="partner-sample-mark">◇ 示例</text><text>›</text></view></button>
+          <button class="partner-nav-row" data-section="commission" bindtap="openRevenueSampleSection"><text>收入分成</text><view class="partner-sample-tail"><text class="partner-sample-mark">◇ 示例</text><text>›</text></view></button>
+        </view>
+      </view>
+      <view wx:if="{{!platformCategory && !platformSection && !sample}}" class="partner-panel">
+        <view class="partner-section-title">權限管理</view>
+        <button wx:if="{{role === 'platform'}}" class="partner-nav-row" data-page="approvers" bindtap="openPermission"><text>審批人管理</text><view class="platform-pending-tail"><text wx:if="{{platformApproverPending > 0}}" class="platform-pending-badge">{{platformApproverPending}} 待確認</text><text>›</text></view></button>
+        <button class="partner-nav-row" data-page="organizations" bindtap="openPermission"><text>機構權限管理</text><view class="platform-pending-tail"><text wx:if="{{platformOrganizationPending > 0}}" class="platform-pending-badge">{{platformOrganizationPending}} 待確認</text><text>›</text></view></button>
+        <button wx:if="{{role === 'platform' || role === 'approver'}}" class="partner-nav-row" data-page="influencers" bindtap="openPermission"><text>大 V 權限管理</text><text>›</text></button>
+      </view>
+      <block wx:if="{{sample}}"><view class="partner-sample-mark">◇ 示例</view></block>
+      <view wx:if="{{platformSection === 'removalNotices' && role === 'platform'}}" class="partner-panel">
+        <view class="partner-section-title">最近移除的推薦家庭</view>
+        <view wx:if="{{!busy && !familyRemovalNotices.length}}" class="partner-caption">暫無移除通知</view>
+        <view wx:for="{{familyRemovalNotices}}" wx:key="id" class="management-value-row"><view><view>{{item.household}}</view><view class="partner-caption">{{item.agency}} · {{item.actor}}</view></view><text class="partner-caption">{{item.dateLabel}}</text></view>
+      </view>
+      <view wx:if="{{platformSection === 'reports'}}" class="partner-panel"><text class="partner-caption">平台月報覆核與發佈尚未開放。</text></view>
+      <view wx:if="{{role === 'platform' && platformSection === 'approvers'}}" class="partner-panel">
         <view class="partner-section-title">審批人管理</view>
-        <input class="partner-input" data-field="approverId" bindinput="setPlatform" placeholder="已核對的帳號 OpenID"/>
-        <button class="partner-main" data-active="grant" bindtap="setApprover" disabled="{{busy || !platformForm.approverId}}">新增審批人</button>
-        <button class="partner-light" data-active="revoke" bindtap="setApprover" disabled="{{busy || !platformForm.approverId}}">撤銷審批人</button>
-      </view>
-      <view class="partner-panel">
-        <view>{{lang === 'en' ? 'Recorded subscription receipts' : '已入帳訂閱收入'}}</view>
-        <view wx:if="{{!platformTotals.length}}" class="partner-caption">{{lang === 'en' ? 'No transactions this month' : '本月暫無交易記錄'}}</view>
-        <view wx:for="{{platformTotals}}" wx:key="currency" class="partner-invoice">
-          <text>{{lang === 'en' ? 'Gross' : '總實收'}} {{item.currency}} {{item.gross}}</text>
-          <text>{{lang === 'en' ? 'Refunds' : '退款'}} {{item.currency}} {{item.refunds}}</text>
-          <text>{{lang === 'en' ? 'Net before commission' : '扣退款後收入（分成前）'}} {{item.currency}} {{item.net}}</text>
+        <button class="partner-main" bindtap="issueApproverInvite" disabled="{{busy}}">產生審批人邀請碼</button>
+        <button wx:if="{{approverInvite.qr}}" class="partner-light" bindtap="previewApproverInvite">開啟二維碼 · 長按保存</button>
+        <button class="partner-light" bindtap="loadApprovers" disabled="{{busy}}">查看待確認與已授權</button>
+        <view wx:for="{{approverRoster.pending}}" wx:key="id" class="partner-invoice">
+          <text>{{item.name}} · 待確認</text>
+          <button class="partner-light" data-id="{{item.id}}" data-active="grant" bindtap="setApprover">確認新增</button>
         </view>
-        <view wx:for="{{platformChannels}}" wx:key="key" class="partner-invoice">
-          <text>{{item.name}}</text><text>{{lang === 'en' ? 'Gross' : '實收'}} {{item.currency}} {{item.grossLabel}}</text>
-          <text>{{lang === 'en' ? 'Commission' : '分成'}} {{item.currency}} {{item.commissionLabel}}</text>
+        <view wx:for="{{approverRoster.members}}" wx:key="id" class="partner-invoice">
+          <text>{{item.name}} · 已授權</text>
+          <button class="partner-light" data-id="{{item.id}}" data-active="revoke" bindtap="setApprover">撤銷權限</button>
+        </view></view>
+      <view wx:if="{{platformSection === 'receipts' || platformSection === 'commission'}}" class="revenue-detail">
+        <view class="partner-panel">
+          <view class="partner-section-title">{{platformSection === 'commission' ? '分成總額' : '總收款'}}</view>
+          <view wx:if="{{!platformTotals.length}}" class="partner-caption">本月暫無交易記錄</view>
+          <view wx:if="{{revenueChart}}" class="revenue-chart-row">
+            <view><view class="revenue-primary">{{revenueChart.amount}}</view><view class="partner-caption">{{revenueChart.prior}}</view></view>
+            <view class="revenue-ring" style="background:conic-gradient(#286344 {{revenueChart.outer}}deg,#dce9df 0deg)">
+              <view class="revenue-ring-inner" style="{{revenueChart.hasPrior ? 'background:conic-gradient(#94b59f '+revenueChart.inner+'deg,#edf3ee 0deg)' : ''}}">
+                <view class="revenue-ring-text"><text>{{revenueChart.change}}</text><text>{{revenueChart.comparison}}</text></view>
+              </view>
+            </view>
+          </view>
+          <view wx:for="{{platformTotals}}" wx:key="currency" class="revenue-metrics">
+            <view wx:if="{{!revenueChart}}" class="revenue-currency">{{item.currency}} · {{platformSection === 'commission' ? item.commission : item.gross}}</view>
+            <view><text>{{platformSection === 'commission' ? '總收款' : '分成'}}</text><text>{{item.currency}} {{platformSection === 'commission' ? item.gross : item.commission}}</text></view>
+            <view><text>淨收入</text><text>{{item.currency}} {{item.net}}</text></view>
+          </view>
+        </view>
+        <view class="partner-panel">
+          <view class="partner-section-title">合作機構渠道</view>
+          <view wx:if="{{!(platformSection === 'commission' ? agencyRevenue.length : hasAgencyReceipts)}}" class="partner-caption">本月暫無機構收入</view>
+          <block wx:for="{{agencyRevenue}}" wx:key="key"><template wx:if="{{!item.configurationOnly || platformSection === 'commission'}}" is="revenueChannel" data="{{channel:item,platformSection,selectedRevenueChannel,revenueLoading,revenueError,revenueFamilies,revenueSettlement,sample,role}}"/></block>
+        </view>
+        <view class="partner-panel">
+          <view class="partner-section-title">大 V 渠道</view>
+          <view wx:if="{{!(platformSection === 'commission' ? influencerRevenue.length : hasInfluencerReceipts)}}" class="partner-caption">本月暫無大 V 渠道紀錄</view>
+          <block wx:for="{{influencerRevenue}}" wx:key="key"><template wx:if="{{!item.configurationOnly || platformSection === 'commission'}}" is="revenueChannel" data="{{channel:item,platformSection,selectedRevenueChannel,revenueLoading,revenueError,revenueFamilies,revenueSettlement,sample,role}}"/></block>
+        </view>
+        <view class="partner-panel">
+          <view class="partner-section-title">C 端自然用戶</view>
+          <view wx:if="{{!directRevenue.length}}" class="partner-caption">本月暫無自然用戶收入</view>
+          <block wx:for="{{directRevenue}}" wx:key="key"><template is="revenueChannel" data="{{channel:item,platformSection,selectedRevenueChannel,revenueLoading,revenueError,revenueFamilies,revenueSettlement,sample}}"/></block>
         </view>
       </view>
-      <view class="partner-panel">
+      <view wx:if="{{commissionDialog}}" class="revenue-mask">
+        <view class="revenue-dialog commission-rule-dialog">
+          <view class="partner-section-title">合作政策</view>
+          <view class="partner-caption">{{commissionDialog.name}} · 儲存後下一個工作日生效</view>
+          <view class="commission-rule-fields">
+            <view><text>前幾個月</text><input class="partner-input" type="number" maxlength="3" data-field="introMonths" value="{{commissionDialog.introMonths}}" bindinput="inputCommissionRule"/></view>
+            <view><text>前段比例（%）</text><input class="partner-input" type="digit" maxlength="6" data-field="introPercent" value="{{commissionDialog.introPercent}}" bindinput="inputCommissionRule"/></view>
+            <view><text>之後比例（%）</text><input class="partner-input" type="digit" maxlength="6" data-field="laterPercent" value="{{commissionDialog.laterPercent}}" bindinput="inputCommissionRule"/></view>
+          </view>
+          <view class="partner-caption">由家庭首次付款日計算。填寫 0 個月即全期採用後續比例。已入帳金額維持原比例。</view>
+          <view wx:if="{{commissionRuleError}}" class="partner-error">{{commissionRuleError}}</view>
+          <view class="revenue-actions"><button class="partner-light" bindtap="closeCommissionRule" disabled="{{busy}}">取消</button><button class="partner-main" bindtap="saveCommissionRule" disabled="{{busy}}">儲存</button></view>
+          <scroll-view scroll-y class="commission-policy-history">
+            <view class="partner-section-title">變更紀錄</view>
+            <view wx:if="{{!commissionDialog.history.length}}" class="partner-caption">暫無變更紀錄</view>
+            <view wx:for="{{commissionDialog.history}}" wx:key="version" class="commission-policy-entry">
+              <view>{{item.introMonths ? '前 ' + item.introMonths + ' 個月 ' + item.introBps / 100 + '% · 之後 ' : '全期 '}}{{item.laterBps / 100}}%</view>
+              <view class="partner-caption">儲存 {{item.savedLabel}} · 生效 {{item.effectiveLabel}}</view>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+      <view wx:if="{{settlementDialog}}" class="revenue-mask">
+        <view class="revenue-dialog">
+          <view class="partner-section-title">{{settlementViewing ? '結算憑證' : (revenueSettlement.status === 'paid' ? '修改結算憑證' : '確認結算')}}</view>
+          <view class="partner-caption">{{settlementSummary}}</view>
+          <image wx:if="{{settlementViewing && settlementImage}}" class="revenue-proof" src="{{settlementImage}}" mode="widthFix"/>
+          <block wx:if="{{!settlementViewing}}">
+            <button class="partner-light" bindtap="toggleSettlementPaid">{{settlementPaid ? '☑' : '☐'}} 我已完成付款</button>
+            <button class="partner-light" bindtap="selectRevenueProof">上傳結算憑證</button>
+            <image wx:if="{{settlementSelected}}" class="revenue-proof" src="{{settlementSelected}}" mode="widthFix"/>
+          </block>
+          <view wx:if="{{settlementError}}" class="partner-caption">{{settlementError}}</view>
+          <view class="revenue-actions"><button class="partner-light" bindtap="closeRevenueSettlement" disabled="{{busy}}">關閉</button><button wx:if="{{settlementViewing}}" class="partner-main" bindtap="editRevenueProof">修改</button><button wx:else class="partner-main" bindtap="saveRevenueProof" disabled="{{busy || !settlementSelected || !settlementPaid}}">儲存憑證</button></view>
+        </view>
+      </view>
+<view wx:if="{{platformSection === 'contracts'}}" class="partner-panel">
         <view class="partner-section-title">機構與合同</view>
-        <input class="partner-input" data-field="agencyId" value="{{platformForm.agencyId}}" bindinput="setPlatform" placeholder="機構編號"/>
-        <input class="partner-input" data-field="name" bindinput="setPlatform" placeholder="機構名稱"/>
-        <input class="partner-input" data-field="memberId" bindinput="setPlatform" placeholder="機構成員 OpenID"/>
-        <input class="partner-input" data-field="role" bindinput="setPlatform" placeholder="manager / agent / finance"/>
-        <input class="partner-input" type="number" data-field="rateBps" bindinput="setPlatform" placeholder="分成比例（萬分比）"/>
-        <button class="partner-main" bindtap="provision" disabled="{{busy}}">儲存機構與角色</button>
+        <button class="partner-light" bindtap="loadAgencyManagerRequests" disabled="{{busy}}">查看待確認的機構管理員</button>
+        <view wx:for="{{agencyManagerRequests}}" wx:key="id" class="partner-invoice">
+          <text>{{item.agency}} · {{item.name}}</text>
+          <button class="partner-light" data-id="{{item.id}}" bindtap="approveAgencyManager" disabled="{{busy}}">確認授權</button>
+        </view>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="name" bindinput="setPlatform" placeholder="機構名稱"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" type="number" data-field="rateBps" bindinput="setPlatform" placeholder="分成比例（%）"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="contact" bindinput="setPlatform" placeholder="聯絡人"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="contactMethod" bindinput="setPlatform" placeholder="電話或電郵"/>
+        <button class="partner-main" bindtap="provision" disabled="{{busy}}">新增機構並產生管理員綁定碼</button>
+        <button wx:if="{{agencyInvite.qr}}" class="partner-light" data-kind="agency" bindtap="previewApproverInvite">開啟管理員綁定碼</button>
       </view>
-      <view class="partner-panel">
+      <view wx:if="{{platformSection === 'traffic'}}" class="partner-panel">
         <view class="partner-section-title">自然流量公共池</view>
         <button class="partner-light" bindtap="loadPool" disabled="{{busy}}">查看本月分配建議</button>
         <view wx:for="{{pool.agencies}}" wx:key="agencyId" class="partner-link"><text>{{item.name}}</text><text>{{item.agencyId}} · {{item.weight}}%</text></view>
         <button wx:for="{{pool.pool}}" wx:key="leadId" class="partner-light" bindtap="chooseLead" data-id="{{item.leadId}}">選擇業務線索 {{index + 1}}</button>
         <button class="partner-main" bindtap="assignLead" disabled="{{busy || !platformForm.leadId}}">按月度配額分配，由雇主確認</button>
       </view>
-      <view class="partner-panel">
+      <view wx:if="{{platformSection === 'payments'}}" class="partner-panel">
         <view class="partner-section-title">核對收款或退款</view>
-        <input class="partner-input" data-field="eventId" bindinput="setPlatform" placeholder="支付流水號"/>
-        <input class="partner-input" data-field="order" bindinput="setPlatform" placeholder="原交易訂單號"/>
-        <input class="partner-input" data-field="householdId" bindinput="setPlatform" placeholder="家庭編號"/>
-        <input class="partner-input" data-field="kind" bindinput="setPlatform" placeholder="payment / refund"/>
-        <input class="partner-input" data-field="currency" bindinput="setPlatform" placeholder="HKD / CNY"/>
-        <input class="partner-input" type="number" data-field="amount" bindinput="setPlatform" placeholder="實收或退款（分）"/>
-        <input class="partner-input" type="number" data-field="feeAmount" bindinput="setPlatform" placeholder="合同允許扣除（分）"/>
+        <block wx:if="{{sample}}">
+          <view wx:if="{{month !== currentMonth}}" class="partner-caption">本月暫無示例交易</view>
+          <block wx:else><view wx:for="{{sampleTransactions}}" wx:key="id" class="partner-revenue-family">
+            <view><text>{{item.name}}</text><view class="partner-caption">{{item.channel}}</view></view>
+            <text>{{item.kind}} · HKD {{item.amount}}</text>
+          </view></block>
+        </block>
+        <block wx:else>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="eventId" bindinput="setPlatform" placeholder="支付流水號"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="order" bindinput="setPlatform" placeholder="原交易訂單號"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="householdId" bindinput="setPlatform" placeholder="家庭編號"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="kind" bindinput="setPlatform" placeholder="payment / refund"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="currency" bindinput="setPlatform" placeholder="HKD / CNY"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" type="number" data-field="amount" bindinput="setPlatform" placeholder="實收或退款（分）"/>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" type="number" data-field="feeAmount" bindinput="setPlatform" placeholder="合同允許扣除（分）"/>
         <button class="partner-main" bindtap="recordPayment" disabled="{{busy}}">核對入帳</button>
-        <input class="partner-input" data-field="paymentReference" bindinput="setPlatform" placeholder="結算付款憑證編號"/>
-        <view class="partner-actions"><button class="partner-light" bindtap="operateInvoice" data-step="review" disabled="{{busy}}">核對所選月份結算</button><button class="partner-light" bindtap="operateInvoice" data-step="pay" disabled="{{busy}}">記錄已支付</button></view>
+        <input class="partner-input" placeholder-class="partner-input-placeholder" data-field="paymentReference" bindinput="setPlatform" placeholder="結算付款憑證編號"/>
+        <view class="partner-actions"><button class="partner-light" bindtap="operateInvoice" data-step="review" disabled="{{busy}}">核對所選月份結算</button><button class="partner-light" bindtap="operateInvoice" data-step="pay" disabled="{{busy}}">記錄已支付</button></view></block>
       </view>
     </block>
+    <block wx:if="{{scope === 'agency' && !platformSection}}">
+      <template wx:if="{{agencyDashboard}}" is="partnerIncomeCard" data="{{dashboard:agencyDashboard}}"/>
+      <view id="agency-guide-1" class="partner-panel {{partnerGuideStep === 1 ? 'agency-guide-highlight' : ''}}" style="background:#baff46"><button class="partner-nav-row permission-entry" data-section="referral" bindtap="openPlatformSection" disabled="{{partnerGuideStep > 0}}"><view><view>用戶推薦碼</view><view class="partner-caption">產生本機構的雇主推薦碼</view></view><text>›</text></button><view wx:if="{{partnerGuideStep === 1}}" class="agency-guide-tooltip"><view class="partner-guide-title">用戶推薦碼</view><view class="partner-guide-caption">產生專屬推薦碼，轉發給雇主。雇主掃碼建立家庭後，會歸入本機構。</view><button class="partner-main partner-guide-action" bindtap="advancePartnerGuide">下一步</button></view></view>
+      <view id="agency-guide-2" class="partner-panel {{partnerGuideStep === 2 ? 'agency-guide-highlight' : ''}}"><button class="partner-nav-row permission-entry" data-section="families" bindtap="openPlatformSection" disabled="{{partnerGuideStep > 0}}"><view><view>用戶管理</view><view class="partner-caption">查看推薦家庭名單</view></view><text>›</text></button><view wx:if="{{partnerGuideStep === 2}}" class="agency-guide-tooltip"><view class="partner-guide-title">用戶管理</view><view class="partner-guide-caption">查看由本機構推薦加入的家庭名單。</view><button class="partner-main partner-guide-action" bindtap="advancePartnerGuide">下一步</button></view></view>
+      <view id="agency-guide-3" class="partner-panel {{partnerGuideStep === 3 ? 'agency-guide-highlight' : ''}}"><button class="partner-nav-row permission-entry" data-section="data" bindtap="openPlatformSection" disabled="{{partnerGuideStep > 0}}"><view><view>用戶數據</view><view class="partner-caption">查看收入分成及家庭月報</view></view><text>›</text></button><view wx:if="{{partnerGuideStep === 3}}" class="agency-guide-tooltip"><view class="partner-guide-title">用戶數據</view><view class="partner-guide-caption">查看本月佣金、收款與分成，以及有授權的家庭月報。</view><button class="partner-main partner-guide-action" bindtap="advancePartnerGuide">完成引導</button></view></view>
+    </block>
+    <block wx:if="{{platform && !platformSection && !platformCategory && !sample}}">
+      <template is="businessCard" data="{{title:'機構合作',businessExamplesExpanded,role,hasFamilyRemovalNotice}}"/>
+      <view wx:if="{{role === 'platform' || role === 'approver'}}" class="partner-panel"><view class="partner-section-title">大 V 合作</view>
+        <button class="partner-nav-row" data-section="influencerOverview" data-mode="referral" bindtap="openPlatformSection"><text>用戶推薦碼</text><text>›</text></button>
+        <button class="partner-nav-row" data-section="influencerOverview" data-mode="families" bindtap="openPlatformSection"><text>用戶管理</text><text>›</text></button>
+        <button class="partner-nav-row" data-section="influencerOverview" data-mode="data" bindtap="openPlatformSection"><text>用戶數據</text><text>›</text></button>
+        <button class="partner-nav-row partner-sample-entry" bindtap="toggleInfluencerExamples"><text>◇ 查看大 V 示例</text><text>{{influencerExamplesExpanded ? '⌃' : '⌄'}}</text></button>
+        <view wx:if="{{influencerExamplesExpanded}}" class="partner-sample-submenu">
+          <button class="partner-nav-row" data-section="influencerOverview" data-mode="referral" data-example="{{true}}" bindtap="openPlatformSection"><text>用戶推薦碼</text><text class="partner-sample-mark">◇ 示例</text></button>
+          <button class="partner-nav-row" data-section="influencerOverview" data-mode="families" data-example="{{true}}" bindtap="openPlatformSection"><text>用戶管理</text><text class="partner-sample-mark">◇ 示例</text></button>
+          <button class="partner-nav-row" data-section="influencerOverview" data-mode="data" data-example="{{true}}" bindtap="openPlatformSection"><text>用戶數據</text><text class="partner-sample-mark">◇ 示例</text></button>
+        </view>
+      </view>
+      <view wx:if="{{role === 'platform'}}" class="partner-panel">
+        <view class="partner-section-title">營運數據</view>
+        <button class="partner-nav-row" data-section="natural" bindtap="openPlatformSection"><text>新增用戶數據</text><text>›</text></button>
+        <button class="partner-nav-row" data-section="activity" bindtap="openPlatformSection"><text>日活與月活</text><text>›</text></button>
+        <button class="partner-nav-row" data-section="conversion" bindtap="openPlatformSection"><text>試用付費轉化</text><text>›</text></button>
+        <button class="partner-nav-row partner-sample-entry" data-group="operations" bindtap="toggleCategoryExamples"><text>◇ 查看營運示例</text><text>{{operationsExamplesExpanded ? '⌃' : '⌄'}}</text></button>
+        <view wx:if="{{operationsExamplesExpanded}}" class="partner-sample-submenu">
+          <template is="categoryExampleRow" data="{{section:'natural',label:'新增用戶數據'}}"/>
+          <template is="categoryExampleRow" data="{{section:'activity',label:'日活與月活'}}"/><template is="categoryExampleRow" data="{{section:'conversion',label:'試用付費轉化'}}"/>
+        </view>
+      </view>
+    </block>
+    <block wx:if="{{platformSection === 'referral' || platformSection === 'families' || platformSection === 'data' || platformSection === 'natural' || platformSection === 'activity' || platformSection === 'conversion'}}">
+      <view wx:if="{{categoryExample}}" class="partner-sample-mark">◇ 示例</view>
+      <view wx:if="{{categoryLoading}}" class="partner-loading">載入中…</view>
+      <view wx:elif="{{categoryError}}" class="partner-error">{{categoryError}}<button class="partner-light" bindtap="loadCategoryData">重試</button></view>
+      <block wx:elif="{{platformSection === 'conversion'}}">
+        <template wx:if="{{conversionChart}}" is="managementChartCard" data="{{title:'免費試用家庭付費轉化率',chart:conversionChart}}"/>
+        <view wx:else class="partner-panel"><view class="partner-section-title">免費試用家庭付費轉化率</view>
+          <block wx:if="{{trialConversion}}"><view class="revenue-primary">{{trialConversion.rate == null ? '—' : trialConversion.rate + '%'}}</view></block>
+          <view wx:else class="partner-caption">所選月份尚未完成 30 天觀察期</view>
+        </view>
+        <view wx:if="{{trialConversion}}" class="partner-panel"><view class="partner-section-title">{{month}} 到期批次</view>
+          <view class="management-value-row"><text>試用到期家庭</text><text>{{trialConversion.eligible}} 戶</text></view>
+          <view class="management-value-row"><text>觀察期內首次付費</text><text>{{trialConversion.paid}} 戶</text></view>
+        </view>
+        <view class="partner-panel"><view class="partner-section-title">統計口徑</view><view class="partner-caption">以家庭計算，觀察期由試用開始至到期後 30 天。</view></view>
+      </block>
+      <block wx:elif="{{platformSection === 'natural' || platformSection === 'activity'}}">
+        <block wx:if="{{operations.length}}">
+          <block wx:if="{{platformSection === 'natural' && acquisition}}">
+            <view class="partner-panel">
+              <view class="partner-section-title">本月新增家庭</view>
+              <view class="acquisition-summary">
+                <view class="acquisition-legend">
+                  <view wx:for="{{acquisition.channels}}" wx:key="key" class="acquisition-legend-row">
+                    <view class="acquisition-dot" style="background:{{item.color}}"></view><text>{{item.label}}</text><text class="acquisition-count">{{item.count}} 戶</text>
+                  </view>
+                </view>
+                <view class="acquisition-rings" aria-label="本月新增家庭 {{acquisition.total}} 戶">
+                  <view wx:for="{{acquisition.channels}}" wx:key="key" class="acquisition-ring acquisition-ring-{{index}}" style="background:conic-gradient({{item.color}} {{item.arc}}deg,{{item.track}} 0deg)"></view>
+                  <view class="acquisition-ring-total"><text>{{acquisition.total}}</text><text>戶</text></view>
+                </view>
+              </view>
+            </view>
+            <view class="partner-panel">
+              <view class="partner-section-title">月內每日新增</view>
+              <view wx:if="{{acquisition.days.length}}" class="acquisition-trend-legend">
+                <view wx:for="{{acquisition.channels}}" wx:key="key"><view class="acquisition-dot" style="background:{{item.color}}"></view><text>{{item.label}}</text></view>
+              </view>
+              <canvas wx:if="{{acquisition.days.length}}" id="acquisition-trend" canvas-id="acquisition-trend" class="acquisition-trend" aria-label="三個渠道的每日新增家庭數"></canvas>
+              <view wx:else class="partner-caption">暫無每日明細</view>
+            </view>
+            <view class="partner-panel">
+              <view class="partner-section-title">新增家庭來源</view>
+              <view wx:for="{{acquisition.channels}}" wx:key="key" class="management-value-row"><text>{{item.label}}新增家庭</text><text>{{item.count}} 戶</text></view>
+              <view class="management-value-row"><text>合計</text><text>{{acquisition.total}} 戶</text></view>
+            </view>
+            <view class="partner-panel"><view class="partner-section-title">統計口徑</view><view class="partner-caption">以香港時間按家庭建立日期統計，每戶計一次。每個環表示該渠道佔所選月份新增家庭總數的比例。</view></view>
+          </block>
+          <block wx:else>
+            <template is="managementChartCard" data="{{title:'月活用戶（MAU）',chart:operationsChart}}"/>
+            <view class="management-value-row"><view class="partner-section-title">用戶活躍</view><text class="partner-caption">{{operationsDay}}</text></view>
+            <view class="partner-panel">
+              <view class="management-value-row"><text>日活雇主</text><text>{{dailyEmployer == null ? '—' : dailyEmployer + ' 人'}}</text></view>
+              <view class="management-value-row"><text>日活佣工</text><text>{{dailyHelper == null ? '—' : dailyHelper + ' 人'}}</text></view>
+            </view>
+            <view class="partner-panel">
+              <view class="management-value-row"><text>月活雇主</text><text>{{operations[6].value}} 人</text></view>
+              <view class="management-value-row"><text>月活佣工</text><text>{{operations[7].value}} 人</text></view>
+            </view>
+            <view class="partner-panel"><view class="partner-section-title">家庭活躍與使用</view>
+              <view class="management-value-row"><text>日活家庭</text><text>{{operations[4].value}} 戶</text></view>
+              <view class="management-value-row"><text>月活家庭</text><text>{{operations[5].value}} 戶</text></view>
+              <view class="management-value-row"><text>本月新增待辦</text><text>{{operations[8].value}} 筆</text></view>
+              <view class="management-value-row"><text>本月新配對家庭</text><text>{{operations[9].value}} 戶</text></view>
+            </view>
+          </block>
+        </block>
+        <view wx:else class="partner-panel partner-caption">所選月份暫無數據</view>
+      </block>
+      <block wx:else>
+        <view class="partner-panel">
+          <picker wx:if="{{scope !== 'agency' && businessAgencies.length > 1}}" range="{{businessAgencies}}" range-key="name" bindchange="selectBusinessAgency"><view class="management-value-row management-agency-picker"><view class="partner-channel-identity"><view class="partner-channel-tag"><image src="/assets/icons/home.png" mode="aspectFit"/>合作機構</view><text>{{businessAgencyName}}</text></view><text>⌄</text></view></picker>
+          <view wx:elif="{{businessAgencyName}}" class="management-value-row management-agency-picker"><view class="partner-channel-identity"><view class="partner-channel-tag"><image src="/assets/icons/home.png" mode="aspectFit"/>合作機構</view><text>{{businessAgencyName}}</text></view><text class="partner-caption">本機構</text></view>
+          <view wx:else class="partner-caption">暫無合作機構</view>
+        </view>
+          <view wx:if="{{platformSection === 'referral' && businessOverview}}" class="partner-panel management-referral-card partner-form">
+            <view class="partner-section-title">雇主推薦碼</view>
+            <view wx:if="{{categoryExample}}" class="partner-caption">雇主掃碼並建立家庭後，會記錄推薦歸屬。</view>
+            <button wx:if="{{categoryExample}}" class="partner-main permission-wide" bindtap="openBusinessExampleCode">查看推薦碼示例</button>
+            <block wx:elif="{{businessOverview.canWrite}}">
+              <view class="permission-label">雇主姓名 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" maxlength="60" data-field="businessEmployerName" value="{{businessEmployerName}}" bindinput="setBusinessInput"/>
+              <view class="permission-label">佣工姓名 <text>*</text></view><input class="partner-input" placeholder-class="partner-input-placeholder" maxlength="60" data-field="businessHelperName" value="{{businessHelperName}}" bindinput="setBusinessInput"/>
+              <button class="partner-main permission-wide" bindtap="createBusinessCode" disabled="{{busy}}">生成專屬推薦碼</button>
+            </block>
+            <view wx:else class="partner-caption">此帳號只有查看權限</view>
+          </view>
+          <view wx:if="{{platformSection === 'families' && businessOverview}}" class="partner-panel">
+            <view class="partner-section-title">推薦家庭 · {{businessOverview.families.length}} 戶</view>
+            <view wx:if="{{!businessOverview.families.length}}" class="partner-caption">暫無推薦家庭</view>
+            <view wx:for="{{businessOverview.families}}" wx:key="id" class="management-value-row"><text>{{item.name}}</text><button wx:if="{{categoryExample || businessOverview.canWrite}}" class="partner-light permission-compact" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="removeBusinessFamily">移除</button></view>
+          </view>
+        <block wx:if="{{platformSection === 'data' && businessOverview}}">
+          <template wx:if="{{businessCommissionChart}}" is="managementChartCard" data="{{title:'本月佣金收入',chart:businessCommissionChart}}"/>
+          <view class="partner-panel"><view class="partner-section-title">本月收款與分成</view>
+            <view class="partner-revenue-family"><text>推薦家庭數</text><text>{{businessOverview.families.length}}</text></view>
+            <view class="partner-revenue-family"><text>合同分成比例</text><text>{{businessOverview.rate}}%</text></view>
+            <view wx:if="{{!businessOverview.totals.length}}" class="partner-revenue-family"><text>收入 HK$0.00</text><text>分成 HK$0.00</text></view>
+            <view wx:for="{{businessOverview.totals}}" wx:key="currency" class="partner-revenue-family"><text>收入 {{item.receiptsLabel}}</text><text>分成 {{item.commissionLabel}}</text></view>
+          </view>
+          <view wx:if="{{!categoryExample && role !== 'manager'}}" class="partner-panel"><view class="partner-section-title">家庭試用與延長</view>
+            <block wx:for="{{businessOverview.families}}" wx:key="id"><view wx:if="{{item.trial}}" class="permission-item"><view class="partner-revenue-family"><text>{{item.name}}</text><text>{{item.trial.remainingDays}} 天</text></view><view class="partner-caption">到期 {{item.trial.endLabel}} · 推薦延長 {{item.trial.rewardMonths}} 個月</view></view></block>
+          </view>
+          <view class="partner-panel"><view class="partner-section-title">月度佣工滿意度報告</view>
+            <button class="partner-nav-row management-report-row" data-example="{{true}}" bindtap="openFamilyReport">
+              <text>查看月報示例</text>
+              <view class="management-report-tail"><text class="partner-sample-mark">◇ 示例</text><text>›</text></view>
+            </button>
+            <view wx:if="{{businessOverview.families.length}}" class="management-report-label partner-caption">佣工滿意度</view>
+            <view wx:else class="partner-caption">暫無推薦家庭</view>
+            <block wx:for="{{businessOverview.families}}" wx:key="id">
+              <button wx:if="{{item.report}}" class="partner-nav-row management-report-row" data-id="{{item.id}}" bindtap="openFamilyReport">
+                <view><view>{{item.name}}</view><view wx:if="{{item.report.helperName}}" class="partner-caption">{{item.report.helperName}}</view></view>
+                <view class="management-report-tail"><text class="permission-status">{{item.report.answer}}</text><text>›</text></view>
+              </button>
+              <view wx:else class="management-value-row management-report-row"><text>{{item.name}}</text><text class="partner-caption">暫無月報</text></view>
+            </block>
+          </view>
+        </block>
+      </block>
+    </block>
+    <block wx:if="{{role === 'platform' && platformSection === 'freeUseCodes'}}">
+      <view class="partner-panel"><view class="partner-section-title">生成免費使用碼</view>
+        <view class="partner-caption">每組碼只限一戶使用，撤銷前有效。</view>
+        <button class="partner-main permission-wide" bindtap="createFreeUseCode" disabled="{{busy}}">生成新碼</button>
+        <block wx:if="{{newFreeUseCode}}">
+          <view class="free-use-issued" user-select="{{true}}">{{newFreeUseCode}}</view>
+          <view class="partner-caption">請先複製，完整優惠碼只在生成時顯示。</view>
+          <button class="partner-light permission-wide" bindtap="copyFreeUseCode">複製優惠碼</button>
+        </block>
+      </view>
+      <view class="partner-panel"><view class="partner-section-title">優惠碼與家庭</view>
+        <view wx:if="{{!busy && !freeUseCodes.length}}" class="partner-caption">暫無優惠碼</view>
+        <view wx:for="{{freeUseCodes}}" wx:key="id" class="management-value-row">
+          <view><view>尾碼 {{item.hint}} · {{item.state === 'revoked' ? '已撤銷' : (item.state === 'redeemed' ? '已兌換' : '未兌換')}}</view>
+          <block wx:if="{{item.householdId}}">
+            <view class="partner-caption free-use-household">{{item.householdName || '家庭'}}{{item.householdDeleted ? ' · 已刪除' : ''}}</view>
+            <view class="partner-caption free-use-household">{{item.householdId}}</view>
+            <view class="partner-caption" wx:if="{{item.channelLabel}}">來源渠道 · {{item.channelLabel}}</view>
+          </block></view>
+          <button wx:if="{{item.state !== 'revoked'}}" class="partner-light permission-compact" data-id="{{item.id}}" bindtap="revokeFreeUseCode" disabled="{{busy}}">撤銷</button>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{role === 'platform' && !platformSection && !platformCategory && !sample}}" class="partner-panel">
+      <view class="partner-section-title">創建人設定</view>
+      <button class="partner-nav-row" bindtap="openTrialSettings"><text>機構免費試用設定</text><text>›</text></button>
+      <button class="partner-nav-row" data-section="freeUseCodes" bindtap="openPlatformSection"><text>免費使用碼</text><text>›</text></button>
+  <view class="management-value-row">
+        <view><view>收費管理</view><view class="partner-caption">開啟後，家庭可自願購買會員。</view></view>
+        <switch checked="{{membershipBillingState === true}}" disabled="{{membershipBillingBusy || (membershipBillingState !== true && membershipBillingState !== false) || (!paymentReady && !membershipBillingState)}}" bindchange="changeMembershipBilling" color="#087741" aria-label="開放會員付款"/>
+      </view>
+      <view wx:if="{{membershipBillingError}}" class="partner-caption">{{membershipBillingError}} <text bindtap="refreshMembershipBilling">重試</text></view>
+      <view wx:elif="{{membershipBillingState === false && !paymentReady}}" class="partner-caption">微信支付接通後可開啟。</view>
+    </view>
   </block>
 </view>
+<template name="revenueChannel">
+  <view class="partner-revenue-channel commission-channel-row" data-key="{{channel.key}}" bindtap="toggleRevenueChannel">
+
+    <view class="commission-channel-name">{{channel.agencyId ? channel.name : '家庭明細'}} <text wx:if="{{sample && channel.agencyId}}" class="partner-sample-mark">◇ 示例</text></view>
+  <button wx:if="{{platformSection === 'commission' && channel.commissionRule && (channel.canEditCommissionRule || sample)}}" class="commission-rule-button" data-key="{{channel.key}}" catchtap="openCommissionRule" aria-label="合作政策">合作政策</button>
+  <view wx:elif="{{platformSection === 'commission' && channel.commissionRule}}" class="commission-rule-caption">{{channel.commissionRule.introMonths ? '前 ' + channel.commissionRule.introMonths + ' 月 ' + channel.commissionRule.introBps / 100 + '% → ' : ''}}{{channel.commissionRule.laterBps / 100}}%</view>
+    <text class="commission-channel-amount">{{channel.currency}} {{platformSection === 'commission' ? channel.commissionLabel : channel.grossLabel}}<text wx:if="{{!channel.configurationOnly}}"> {{selectedRevenueChannel === channel.key ? '⌃' : '⌄'}}</text></text>
+  </view>
+  <view wx:if="{{selectedRevenueChannel === channel.key}}" class="partner-revenue-families">
+    <view wx:if="{{revenueLoading}}" class="partner-caption">載入家庭明細…</view>
+    <view wx:elif="{{revenueError}}" class="partner-caption">{{revenueError}}</view>
+    <view wx:elif="{{!revenueFamilies.length}}" class="partner-caption">暫無家庭明細</view>
+    <view wx:for="{{revenueFamilies}}" wx:key="id" class="partner-revenue-family"><text>{{item.name}}</text><view class="revenue-family-tail"><text wx:if="{{item.billingLabel}}" class="revenue-cycle">▦ {{item.billingLabel}}</text><text>{{channel.currency}} {{platformSection === 'commission' ? item.commissionLabel : item.grossLabel}}</text></view></view>
+    <view wx:if="{{platformSection === 'commission' && channel.agencyId && (role === 'platform' || sample) && !revenueLoading && !revenueError}}" class="revenue-actions">
+      <button class="partner-light" data-key="{{channel.key}}" bindtap="shareRevenue">轉發</button>
+      <button class="partner-main" data-key="{{channel.key}}" bindtap="openRevenueSettlement">{{revenueSettlement.status === 'paid' ? '查看憑證' : '結算'}}</button>
+    </view>
+    <view wx:if="{{revenueSettlement.status === 'paid'}}" class="partner-caption">已結算</view>
+  </view>
+</template>
+
+<template name="permissionMember">
+  <view class="permission-item permission-inline"><view class="permission-person"><view>{{item.name}}</view><view class="partner-caption">審批人 {{item.approvalName || '未記錄'}} · {{item.approvalTime || '未記錄'}}</view></view><button class="partner-light permission-compact" data-id="{{item.id}}" data-operation="revoke" bindtap="updateApproverPermission">移除</button></view>
+</template>
+
+<template name="businessCard">
+  <view class="partner-panel"><view class="partner-section-title">{{title}}</view>
+    <button class="partner-nav-row" data-section="referral" bindtap="openPlatformSection"><text>用戶推薦碼</text><text>›</text></button>
+    <button class="partner-nav-row" data-section="families" bindtap="openPlatformSection"><text>用戶管理</text><text>›</text></button>
+    <button class="partner-nav-row" data-section="data" bindtap="openPlatformSection"><text>用戶數據</text><text>›</text></button>
+    <button wx:if="{{role === 'platform'}}" class="partner-nav-row" data-section="removalNotices" bindtap="openPlatformSection"><text>家庭移除通知</text><text>{{hasFamilyRemovalNotice ? '●　›' : '›'}}</text></button>
+
+    <button class="partner-nav-row partner-sample-entry" data-group="business" bindtap="toggleCategoryExamples"><text>◇ 查看機構示例</text><text>{{businessExamplesExpanded ? '⌃' : '⌄'}}</text></button>
+    <view wx:if="{{businessExamplesExpanded}}" class="partner-sample-submenu">
+      <template is="categoryExampleRow" data="{{section:'referral',label:'用戶推薦碼'}}"/>
+      <template is="categoryExampleRow" data="{{section:'families',label:'用戶管理'}}"/>
+      <template is="categoryExampleRow" data="{{section:'data',label:'用戶數據'}}"/>
+    </view>
+  </view>
+</template>
+<template name="categoryExampleRow">
+  <button class="partner-nav-row" data-section="{{section}}" data-example="{{true}}" bindtap="openPlatformSection">
+    <text>{{label}}</text><view class="partner-sample-tail"><text class="partner-sample-mark">◇ 示例</text><text>›</text></view>
+  </button>
+</template>
+
+<template name="managementChartCard">
+  <view class="partner-panel"><view class="partner-section-title">{{title}}</view>
+    <view wx:if="{{chart}}" class="revenue-chart-row">
+      <view><view class="revenue-primary">{{chart.amount}}</view><view class="partner-caption">{{chart.prior}}</view></view>
+      <view class="revenue-ring" style="background:conic-gradient(#286344 {{chart.outer}}deg,#dce9df 0deg)">
+        <view class="revenue-ring-inner" style="{{chart.hasPrior ? 'background:conic-gradient(#94b59f '+chart.inner+'deg,#edf3ee 0deg)' : ''}}">
+          <view class="revenue-ring-text"><text>{{chart.change}}</text><text wx:if="{{chart.comparison}}">{{chart.comparison}}</text></view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="partnerIncomeCard">
+      <view class="partner-panel agency-income-card">
+        <view class="revenue-chart-row agency-income-row">
+          <view class="agency-income-copy">
+            <view class="partner-caption">本月佣金收入</view>
+            <block wx:if="{{dashboard.chart}}">
+              <view class="revenue-primary">{{dashboard.chart.amount}}</view>
+              <view class="partner-caption">{{dashboard.chart.prior}}</view>
+            </block>
+            <block wx:elif="{{dashboard.totals.length}}">
+              <view wx:for="{{dashboard.totals}}" wx:key="currency" class="revenue-primary">{{item.label}}</view>
+            </block>
+            <view wx:else class="revenue-primary">HK$0.00</view>
+          </view>
+          <view class="revenue-ring agency-income-ring" style="{{dashboard.chart ? 'background:conic-gradient(#286344 '+dashboard.chart.outer+'deg,#dce9df 0deg)' : ''}}">
+            <view class="revenue-ring-inner" style="{{dashboard.chart.hasPrior ? 'background:conic-gradient(#94b59f '+dashboard.chart.inner+'deg,#edf3ee 0deg)' : ''}}">
+              <view class="revenue-ring-text"><text>{{dashboard.chart ? dashboard.chart.change : '—'}}</text><text>{{dashboard.chart ? dashboard.chart.comparison : '較上月'}}</text></view>
+            </view>
+          </view>
+        </view>
+        <view class="revenue-metrics partner-household-metrics"><view><text>累計推薦家庭</text><text>{{dashboard.families}} 戶</text></view><view><text>本月新增家庭</text><text>{{dashboard.newFamilies}} 戶</text></view></view>
+      </view>
+</template>

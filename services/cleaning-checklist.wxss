@@ -134,10 +134,14 @@
 .app.today-header-b .cleaning-context .today-report-picker,.app.today-header-b .cleaning-context .daily-send-control,.app.today-header-b .cleaning-context .daily-send-off{align-self:center;margin:0}
 .app .cleaning-entry{display:grid;grid-template-columns:minmax(0,1fr) 78rpx;align-items:stretch;gap:7rpx;padding:15rpx 12rpx 13rpx 16rpx}
 .cleaning-entry-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0}
-.cleaning-entry-copy .cleaning-entry-title{display:block;max-width:100%;overflow-wrap:anywhere;font-size:29rpx}
+.cleaning-entry-copy .cleaning-entry-title{display:flex;flex-direction:column;max-width:100%;font-size:29rpx;line-height:1.2;white-space:nowrap;word-break:normal}
 .cleaning-entry-copy .cleaning-entry-progress{display:flex;align-items:center;white-space:nowrap;line-height:32rpx}
 .cleaning-entry-today{font-size:22rpx;font-weight:500;color:#d2e8cd}
 .cleaning-entry-count{margin-left:14rpx;font-size:26rpx;font-weight:700;font-variant-numeric:tabular-nums}
+.cleaning-entry-id .cleaning-entry-copy .cleaning-entry-title{font-size:23rpx;line-height:27rpx}
+.cleaning-entry-id .cleaning-entry-copy .cleaning-entry-progress{line-height:28rpx}
+.cleaning-entry-id .cleaning-entry-today{font-size:20rpx}
+.cleaning-entry-id .cleaning-entry-count{margin-left:8rpx;font-size:23rpx}
 .app.today-header-b .cleaning-context .daily-send-control{font-variant-numeric:tabular-nums}
 .cleaning-entry-visual{position:relative;min-width:0}
 .cleaning-entry-visual .cleaning-entry-arrow{right:0;top:1rpx}
@@ -155,7 +159,8 @@
 .app.household-tab-header.white-content-tab,.app.household-tab-header.white-content-tab .system-safe,.app.household-tab-header.white-content-tab .topbar,.app.household-tab-header.white-content-tab .bottom-nav{background:#fff}
 .app.household-tab-header.white-content-tab .main-scroll .page-content{padding-top:20rpx;padding-bottom:24rpx}
 .app.household-tab-header.white-content-tab .bottom-nav{flex:none}
-.app.household-tab-header.me-fill-tab .main-scroll .page-content{--me-card-gap:36rpx;display:flex;flex-direction:column;justify-content:flex-start;gap:var(--me-card-gap);min-height:100%;padding-top:20rpx;padding-bottom:20rpx}
+.app.me-fill-tab .main-scroll{display:flex;flex-direction:column;min-height:0}
+.app.household-tab-header.me-fill-tab .main-scroll .page-content{--me-card-gap:clamp(8rpx,1.5vh,24rpx);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:var(--me-card-gap);min-height:100%;padding-top:20rpx;padding-bottom:20rpx}
 .app.me-fill-tab .main-scroll .page-content>view,.app.me-fill-tab .main-scroll .page-content>button{flex-shrink:0;margin-top:0;margin-bottom:0}
 .app.me-fill-tab .main-scroll .page-content>.account-actions{display:flex;flex-direction:column;gap:var(--me-card-gap);padding-top:0;border-top:0}
 .app.household-tab-header.me-fill-tab .main-scroll .page-content>.account-actions button.sign-out-entry{margin:0}

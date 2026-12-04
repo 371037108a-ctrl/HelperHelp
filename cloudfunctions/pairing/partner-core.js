@@ -29,13 +29,13 @@ function validateAgency(agency, now) {
  return agency?.active && (!agency.endsAt || agency.endsAt > now) && (!agency.startsAt || agency.startsAt <= now);
 }
 
-async function capture({ id, token, db, optional, now }) {
+async function capture({ id, token, db, optional, now, influencerOnly=false }) {
  if (!tokenOK(token)) return { ok: true, referralReady: false };
  return db.runTransaction(async tx => {
   const link = await optional(doc(tx, 'link', token));
-  if (!link?.active || link.expiresAt <= now) return { ok: true, referralReady: false };
+  if (!link?.active || link.expiresAt <= now || (link.householdId && link.userId !== id)) return { ok: true, referralReady: false };
   const agency = await optional(doc(tx, 'agency', link.agencyId));
-  if (!validateAgency(agency, now)) return { ok: true, referralReady: false };
+  if (!validateAgency(agency, now) || (influencerOnly&&agency.channelKind!=='influencer')) return { ok: true, referralReady: false };
   const stateRef = doc(tx, 'referral', id);
   const state = await optional(stateRef);
   const touchRef = doc(tx, 'touch', id, token, dayOf(now));
@@ -45,7 +45,9 @@ async function capture({ id, token, db, optional, now }) {
    channel: link.channel, occurredAt: now, month: monthOf(now)
   } });
   if (state?.householdId) return { ok: true, referralReady: false };
-  if (!state || state.capturedAt < now - 30 * DAY) {
+  const mayCapture=!state||link.dedicated||state.capturedAt<now-30*DAY||(influencerOnly&&state.agencyId===link.agencyId);
+  if(influencerOnly&&!mayCapture)return {ok:true,referralReady:false};
+  if (mayCapture) {
    await stateRef.set({ data: {
     type: 'referral', userId: id, agencyId: link.agencyId, linkId: link.linkId,
     token, touchKey: key('touch', id, token, dayOf(now)), channel: link.channel, capturedAt: now
@@ -62,15 +64,20 @@ async function attributionWrites({ tx, id, house, now, optional }) {
  if (!state || state.householdId || state.capturedAt < now - 30 * DAY || state.capturedAt > now) return [];
  const link = await optional(doc(tx, 'link', state.token));
  const agency = await optional(doc(tx, 'agency', state.agencyId));
- if (!link?.active || link.expiresAt <= now || !validateAgency(agency, now)) return [];
+ if (!link?.active || link.expiresAt <= now || (link.dedicated && link.householdId) || !validateAgency(agency, now)) return [];
+ const days=Number.isInteger(agency.trialDays)&&agency.trialDays>0?agency.trialDays:0;
+ const trial=days?{startedAt:now,originalEndsAt:now+days*DAY,endsAt:now+days*DAY,rewardMonths:0}:null;
  return [
   [doc(tx, 'attribution', house), {
    type: 'attribution', householdId: house, userId: id, agencyId: state.agencyId,
    customerCode: 'HH-' + digest(state.agencyId, house).slice(0, 10).toUpperCase(),
    linkId: state.linkId, channel: state.channel, touchKey: state.touchKey,
-   lockedAt: now, month: monthOf(now), ruleVersion: 1
+   lockedAt: now, month: monthOf(now), ruleVersion: 1, trial,
+   ...(agency.channelKind==='influencer'?{channelKind:'influencer'}:{ }),
+   ...(link.dedicated?{referredHelperName:link.helperName,referredEmployerName:link.employerName}:{})
   }],
-  [stateRef, { ...stripId(state), householdId: house, lockedAt: now }]
+  [stateRef, { ...stripId(state), householdId: house, lockedAt: now }],
+  ...(link.dedicated?[[doc(tx,'link',state.token),{...stripId(link),householdId:house,userId:id,redeemedAt:now}]]:[])
  ];
 }
 function stripId({ _id, ...value }) { return value; }
@@ -79,17 +86,28 @@ const dimensions = [
  ['completion', '任務完成率', 25], ['spending', '開支變化', 10],
  ['activity', '活躍度', 15], ['lateness', '逾期任務佔比', 25], ['cleaning', '清潔完成率', 25]
 ];
+const scoringRules = {
+ completion:'未完成到期任務 ÷ 到期任務 × 100。至少 10 項。',
+ spending:'本月每活躍日開支與前兩月基線的絕對偏差率 × 100，上限 100。三個月各至少 5 筆開支及 1 個活躍日。',
+ activity:'上月活躍日佔比減本月活躍日佔比，乘以 100。下限 0，本月至少觀察 14 天，且上月須有完整觀察期。',
+ lateness:'逾期完成任務 ÷ 可核對完成時間與截止時間的已完成任務 × 100。至少 10 項。',
+ cleaning:'未完成清潔項目 ÷ 已分派清潔項目 × 100。至少 5 項。'
+};
+function averageAxisScore(axes){
+ const values=(axes||[]).map(axis=>axis.value).filter(Number.isFinite);
+ return values.length===dimensions.length?Math.round(values.reduce((sum,value)=>sum+value,0)/values.length):null;
+}
 const satisfaction = { satisfied: 0, neutral: 50, dissatisfied: 100 };
 const percent = ratio => Math.round(100 * Math.max(0, Math.min(1, ratio)));
 function score(metrics, answer) {
- const axes = dimensions.map(([id, name, weight]) => ({ id, name, weight, value: metrics[id] ?? null }));
+ const axes = dimensions.map(([id, name, weight]) => ({ id, name, weight, description:scoringRules[id], value: metrics[id] ?? null }));
  const valid = axes.filter(axis => Number.isFinite(axis.value));
  const weight = valid.reduce((sum, axis) => sum + axis.weight, 0);
  const behavior = valid.length >= 3 && weight >= 60
   ? Math.round(valid.reduce((sum, axis) => sum + axis.value * axis.weight, 0) / weight) : null;
  const total = behavior === null || !Object.prototype.hasOwnProperty.call(satisfaction, answer)
   ? null : Math.round(0.6 * satisfaction[answer] + 0.4 * behavior);
- return { axes, behavior, score: total, opportunity: total === null ? null : total >= 70 ? 'high' : total >= 40 ? 'medium' : 'low' };
+ return { axes, averageScore:averageAxisScore(axes), behavior, score: total, opportunity: total === null ? null : total >= 70 ? 'high' : total >= 40 ? 'medium' : 'low' };
 }
 function completionStamp(task) {
  const stamp = task.completedAt || task.doneAt || [...(task.history || [])].reverse().find(event=>event.toStatus==='done')?.at;
@@ -140,5 +158,5 @@ function csv(data) { return '\uFEFF' + data.map(row => row.map(csvCell).join(','
 
 module.exports = {
  COLLECTION, DAY, digest, key, monthOf, dayOf, monthStart, offset, isMonth, idText, label, tokenOK,
- doc, rows, capture, attributionWrites, validateAgency, score, measurements, dimensions, satisfaction, stripId, csv
+ doc, rows, capture, attributionWrites, validateAgency, score, measurements, dimensions, scoringRules, averageAxisScore, satisfaction, stripId, csv
 };

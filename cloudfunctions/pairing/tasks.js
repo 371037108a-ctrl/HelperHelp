@@ -8,6 +8,10 @@ const allowed=['Just today',...Recurrence.recurring];
 const occurs=(root,day)=>validDate(day)&&Recurrence.occurs(root,day);
 async function rows(db,query){const result=[];for(let skip=0;;skip+=100){const r=await db.collection('tasks').where(query).skip(skip).limit(100).get();result.push(...r.data);if(r.data.length<100)break;}return result;}
 async function handleTasks({event,id,db,mine,admin,optional}){
+ if(process.env.PARTNER_FEATURE_ENABLED==='1'&&['createTask','updateTask','rescheduleTask','saveRecurringTemplate','setRecurringException','updateEmployerTaskNote'].includes(event.action)){
+  const status=await require('./partners').handle({event:{action:'membershipTaskAccess',householdId:event.householdId},id,db,optional});
+  if(status?.blocked)return {ok:false,code:'MEMBERSHIP_REQUIRED',message:'免費使用期已結束，請先開通會員。'};
+ }
  const rescheduled=await require('./task-time').reschedule({event,id,db,mine,admin,optional,rows,taskRef});if(rescheduled)return rescheduled;const action=event.action;if(!['resetRecurringTasks','saveRecurringTemplate','setRecurringException','updateTask','createTask','listTasks','updateTaskStatus','updateTaskNote','updateEmployerTaskNote','deleteTask','translateContent'].includes(action))return null;
  const found=await mine(id);if(!found)throw Error('请先加入家庭');const houseId=found.household._id;
  if(['resetRecurringTasks','saveRecurringTemplate','setRecurringException'].includes(action)){

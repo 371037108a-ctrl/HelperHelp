@@ -23,7 +23,8 @@ function occurs(root,date){
  if(root.deletedAt||root.recurrenceCancelled||root.weekdayExceptions?.[new Date(date+'T00:00:00Z').getUTCDay()]?.skip||date<=root.date||!recurring.includes(root.repeat))return false;
  return root.repeat==='Weekly'?(Date.parse(date)-Date.parse(root.date))%(7*dayMs)===0:matches(root.repeat,new Date(date+'T00:00:00Z').getUTCDay());
 }
-function label(repeat,lang){return (lang==='zh'?labels[repeat]:english[repeat])||repeat;}
+const indonesian={'Just today':'Hari ini saja',Daily:'Setiap hari',Weekly:'Setiap minggu',Weekdays:'Setiap hari kerja',Weekends:'Setiap akhir pekan',Monday:'Setiap Senin',Tuesday:'Setiap Selasa',Wednesday:'Setiap Rabu',Thursday:'Setiap Kamis',Friday:'Setiap Jumat',Saturday:'Setiap Sabtu',Sunday:'Setiap Minggu'};
+function label(repeat,lang){return (lang==='zh'?labels[repeat]:lang==='id'?indonesian[repeat]:english[repeat])||repeat;}
 function choices(repeat){return recurring.includes(repeat)&&!options.includes(repeat)?[...options,repeat]:options;}
 function applies(root,day){if(root.recurrenceCancelled||root.weekdayExceptions?.[day]?.skip)return false;return root.repeat==='Weekly'?new Date(root.date+'T00:00:00Z').getUTCDay()===day:matches(root.repeat,day);}
 module.exports={options,recurring,occurs,start,label,choices,applies,names};
