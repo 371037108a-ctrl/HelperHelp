@@ -1,1 +1,6 @@
-{"disableScroll":true,"usingComponents":{}}
+{
+  "disableScroll": true,
+  "usingComponents": {
+    "payroll-view": "/components/payroll/index"
+  }
+}

@@ -326,3 +326,4 @@ button.invite-entry-close,button.member-review-close,button.daily-board-close,bu
 
 .app .reimbursement-detail-a .spend-detail-hero{background:#eaf2e4;border-radius:22rpx}
 .app .reimbursement-detail-a .spend-detail-fact{border-color:#e2eae0}
+.history-mode-tabs{display:flex;gap:6rpx;padding:6rpx;margin:0 0 16rpx;background:#edf3e8;border-radius:24rpx}.app .history-mode-tabs button{flex:1;min-height:64rpx;border-radius:18rpx;color:#173f30;font-size:28rpx;font-weight:700}.app .history-mode-tabs button.active{background:#bffa3c}

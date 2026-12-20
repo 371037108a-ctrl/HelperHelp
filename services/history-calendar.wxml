@@ -1,0 +1,17 @@
+<template name="historyMonthCalendar">
+  <view class="month-row">
+    <button class="icon-button" data-step="-1" bindtap="{{monthHandler}}" aria-label="{{previousLabel || '上個月'}}"><image src="/assets/icons/left.png" mode="aspectFit"/></button>
+    <text class="history-month-label">{{monthLabel}}</text>
+    <button class="history-today-button" bindtap="{{todayHandler}}">{{todayLabel}}</button>
+    <button class="icon-button" data-step="1" bindtap="{{monthHandler}}" aria-label="{{nextLabel || '下個月'}}"><image src="/assets/icons/right.png" mode="aspectFit"/></button>
+  </view>
+  <view class="weekdays"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+  <view class="calendar-grid">
+    <button wx:for="{{calendar}}" wx:key="key" id="{{payroll ? 'payroll-day-' + item.key : ''}}"
+      class="calendar-day {{item.selected && !payroll ? 'selected' : ''}} {{item.weekend ? 'weekend' : ''}} {{payroll && item.color ? 'payroll-marked' : ''}} {{payroll && selectedDate === item.key ? 'payroll-selected' : ''}}"
+      disabled="{{!item.valid}}" data-valid="{{item.valid}}" data-date="{{item.key}}" bindtap="{{dayHandler}}"
+      style="{{payroll && item.color ? 'background-color:' + item.color : ''}}">
+      <text>{{item.day}}</text><view wx:if="{{item.marked && !payroll}}" class="date-dot"/>
+    </button>
+  </view>
+</template>

@@ -1,0 +1,17 @@
+/* Shared month calendar for History Daily and Payroll. */
+.history-calendar.calendar{position:relative;box-sizing:border-box;width:100%;min-width:0;margin:0 0 23rpx;padding:24rpx 18rpx 19rpx;border:0;border-radius:38rpx;background:#f1f6eb;color:#173f30}
+.history-calendar .month-row{display:flex;align-items:center;justify-content:flex-start;gap:10rpx;padding:4rpx 5rpx 20rpx;font-size:35rpx;font-weight:700}
+.history-calendar .month-row .history-month-label{order:-2;flex:1 1 0%;min-width:0;white-space:nowrap;font:700 35rpx/1.2 var(--app-font)}
+.history-calendar .month-row button,.history-calendar .calendar-grid button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;min-width:0;margin:0;padding:0;border:0;line-height:1}
+.history-calendar button::after{border:0}
+.history-calendar .month-row button.history-today-button{order:-1;width:auto;min-width:0;height:40rpx;min-height:40rpx;padding:0 12rpx;border-radius:20rpx;background:#bdff32;color:#173f30;font-size:19rpx;font-weight:600;white-space:nowrap}
+.history-calendar .month-row button.icon-button{width:48rpx;min-width:48rpx;height:48rpx;min-height:48rpx;border-radius:50%;background:#fff}
+.history-calendar .month-row button.icon-button image{display:block;width:24rpx;height:24rpx}
+.history-calendar .weekdays,.history-calendar .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;justify-items:center}
+.history-calendar .weekdays{height:54rpx;font-size:23rpx;color:var(--muted,#67739a)}
+.history-calendar .calendar-grid{grid-auto-rows:59rpx;margin-bottom:22rpx}
+.history-calendar .calendar-grid button.calendar-day{position:relative;width:56rpx;max-width:100%;height:56rpx;min-height:56rpx;border-radius:50%;background:transparent;color:inherit;font-size:24rpx;font-variant-numeric:tabular-nums}
+.history-calendar .calendar-grid button.calendar-day.weekend:not(.selected):not(.payroll-marked){color:#687e63}
+.history-calendar .calendar-grid button.calendar-day.selected{color:#173f30;background:#bdff32;font-weight:650}
+.history-calendar .calendar-grid button.calendar-day[disabled]{opacity:.42}
+.history-calendar .calendar-day .date-dot{position:absolute;left:50%;bottom:4rpx;transform:translateX(-50%);width:7rpx;height:7rpx;border-radius:50%;background:#6a9354}

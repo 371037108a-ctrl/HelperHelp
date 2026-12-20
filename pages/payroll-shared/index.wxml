@@ -1,0 +1,13 @@
+<view class="shared-payroll">
+ <view wx:if="{{loading}}" class="notice">正在載入工資單…</view>
+ <block wx:elif="{{bill}}">
+  <view class="hero"><view>HelperHelp · {{bill.period}}</view><view class="title">工資單</view><text class="status">{{bill.paid ? '已發薪' : '未發薪'}}</text></view>
+  <view class="total"><text>合計</text><text>HK$ {{bill.amount}}</text></view>
+  <view class="detail"><view class="line"><text>計薪週期</text><text>{{bill.start}} – {{bill.end}}</text></view><view class="line"><text>發薪日</text><text>每月 {{bill.payday}} 日</text></view>
+   <view wx:for="{{bill.lines}}" wx:key="key" class="line"><view><view class="dot" style="background:{{item.color}}"/>{{item.label}}<text class="note"> {{item.note}}</text></view><text>{{item.amount}}</text></view>
+   <view wx:if="{{bill.pending}}" class="notice">含待確認項目。</view>
+  </view>
+ </block>
+ <view wx:else class="notice">{{error}}<button wx:if="{{retry}}" class="home" bindtap="loadPayroll">重試</button></view>
+ <button class="home" bindtap="goHome">返回 HelperHelp</button>
+</view>

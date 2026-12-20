@@ -1,3 +1,4 @@
+@import "./history-calendar.wxss";
 /* Month calendar and daily records */
 .app.history-b-app .topbar{justify-content:flex-start;gap:12rpx}
 .app.history-b-app .topbar .house-pill{margin-right:0;min-width:0;max-width:49%;gap:10rpx}
@@ -5,16 +6,6 @@
 .app.history-b-app .topbar .language{margin-left:auto;flex:none}
 .history-helper-picker{min-width:0;max-width:27%;font-size:23rpx}
 .history-helper-picker>view{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:11rpx 16rpx;border:1rpx solid #a7bd9b;border-radius:32rpx;background:#eff5e8;color:#214e3b}
-.app .history-b .calendar{margin:0 0 23rpx;padding:24rpx 18rpx 19rpx;border:0;border-radius:38rpx;background:#f1f6eb}
-.app .history-b .month-row{display:flex;justify-content:flex-start;align-items:center;gap:10rpx;padding:4rpx 5rpx 20rpx;font-size:35rpx;font-weight:700}
-.app .history-b .month-row .history-month-label{order:-2;flex:1}
-.app .history-b button.history-today-button{order:-1;flex:none;width:auto;min-width:0;height:40rpx;min-height:40rpx;margin:0;padding:0 12rpx;border-radius:20rpx;background:#bdff32;color:#173f30;font-size:19rpx;line-height:1;font-weight:600;white-space:nowrap}
-.app .history-b .month-row .icon-button{width:48rpx;height:48rpx;min-width:48rpx;border-radius:50%;background:#fff}
-.app .history-b .month-row .icon-button image{width:24rpx;height:24rpx}
-.app .history-b .calendar-day{position:relative;justify-self:center;width:56rpx;height:56rpx;min-height:56rpx;border-radius:50%;font-size:24rpx}
-.app .history-b .calendar-day.selected{color:#173f30;background:#bdff32;font-weight:650}
-.app .history-b .calendar-day.weekend:not(.selected){color:#687e63}
-.app .history-b .calendar-day .date-dot{bottom:4rpx;background:#6a9354}
 .history-tiles{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.17fr);gap:17rpx;margin-bottom:26rpx}
 .app .history-tiles button.history-tile{position:relative;width:100%;min-width:0;min-height:202rpx;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:15rpx;padding:24rpx 20rpx 24rpx;box-sizing:border-box;overflow:hidden;border:1rpx solid #d9e5d3;border-radius:30rpx;background:#fff;color:#173f30}
 .app .history-tiles button.history-tile.is-selected{background:#bdff32;border-color:#bdff32}

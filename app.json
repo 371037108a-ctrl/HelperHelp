@@ -3,7 +3,7 @@
     "pages/entry/index",
     "pages/shared/index",
     "pages/cleaning-shared/index",
-    "pages/partner/index"
+    "pages/payroll-shared/index"
   ],
   "subpackages": [
     {
@@ -16,6 +16,12 @@
       "root": "helper",
       "pages": [
         "pages/home/home"
+      ]
+    },
+    {
+      "root": "pages/partner",
+      "pages": [
+        "index"
       ]
     }
   ],
