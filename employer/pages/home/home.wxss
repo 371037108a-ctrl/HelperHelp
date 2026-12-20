@@ -1182,5 +1182,3 @@ button.partner-trial-gift{position:relative;display:block;width:235rpx;min-width
   .membership-plans-content .membership-eligibility{margin-bottom:0}
 }
 .history-mode-tabs{display:flex;gap:6rpx;padding:6rpx;margin:0 0 16rpx;background:#edf3e8;border-radius:24rpx}.app .history-mode-tabs button{flex:1;min-height:64rpx;border-radius:18rpx;color:#173f30;font-size:28rpx;font-weight:700}.app .history-mode-tabs button.active{background:#bffa3c}
-.app .payroll-share-mask .payroll-share-close{width:48rpx;min-width:48rpx;height:56rpx;min-height:56rpx;padding:6rpx;border:0;border-radius:0;background:transparent}
-.payroll-share-close image{width:32rpx;height:32rpx}

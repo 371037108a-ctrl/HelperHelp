@@ -10,20 +10,23 @@ const shortDate=key=>Number(key.slice(5,7))+'月'+Number(key.slice(8,10))+'日';
 const display=bill=>({...bill,amount:money(bill.total),
  rows:bill.rows.map(row=>({...row,amount:row.unit===null&&row.count?'待確認':money(row.cents)})),
  extras:bill.extras.map(row=>({...row,amount:money(row.cents)}))});
+function joinedDate(value){
+ const time=Number(value);
+ return Number.isFinite(time)&&time>=Date.UTC(2000,0,1)&&time<=Date.now()?hkToday(time):'';
+}
 const value=e=>e.detail.value;
 const dataset=e=>e.currentTarget.dataset;
 Component({
  properties:{reader:{type:Boolean,value:false},lang:{type:String,value:'zh'},house:{type:String,value:''},helper:{type:String,value:''},actor:{type:String,value:''},joined:{type:String,value:''}},
  data:{types,weekdays,editor:null,preview:null,busy:false,selected:'',year:'',historyOpen:false,openMonth:'',extra:null},
  observers:{'house,helper,actor,joined':function(){if(this._ready)this.reload();},lang:function(){if(this._ready&&this.store)this.render();}},
- lifetimes:{attached(){this._ready=true;this.reload();},detached(){this._ready=false;this._generation=(this._generation||0)+1;this.triggerEvent('shareclose');}},
+ lifetimes:{attached(){this._ready=true;this.reload();},detached(){this._ready=false;this._generation=(this._generation||0)+1;}},
  methods:{
   reload(){
    const scope=[this.data.actor,this.data.house,this.data.helper,this.data.joined].map(encodeURIComponent);
    const key=this.data.house&&this.data.helper&&this.data.actor?'helperhelp-payroll-v1:'+scope.join(':'):'';
    if(this.store&&this.key===key)return;
    this._generation=(this._generation||0)+1;
-   this.triggerEvent('shareclose');
    this.key=key;
    const today=hkToday(),period=today.slice(0,7);
    this.holidays=(wx.getStorageSync('helperhelp-hk-holidays-v1')||{}).days||[];
@@ -38,11 +41,11 @@ Component({
    const key=this.key+':reminder:'+this.data.today;
    if(wx.getStorageSync(key))return;
    try{wx.setStorageSync(key,true);}catch(_){return;}
-   const generation=this._generation,period=this.data.period;
+   const generation=this._generation,period=this.data.bill.period;
    wx.showModal({title:'明天發薪',content:period+' 工資單合計 HK$ '+this.data.bill.amount,
     confirmText:'查看工資單',cancelText:'稍後',confirmColor:'#258b59',
     success:result=>{
-     if(result.confirm&&this._ready&&this._generation===generation)this.openImage({currentTarget:{dataset:{period,mode:'save'}}});
+     if(result.confirm&&this._ready&&this._generation===generation)this.openImage({currentTarget:{dataset:{mode:'save'}}},this.bill(period));
     }});
   },
   async loadStatements(){
@@ -65,7 +68,7 @@ Component({
   statementFor(bill){
    if(bill.view)return bill;
    const store=this.store;
-   const calendar=Model.calendar({...store,holidays:this.holidays},bill.period,this.data.today)
+   const calendar=Model.calendar(this.payrollStore(),bill.period,bill.cutoff)
     .filter(day=>day.valid&&day.color).map(day=>({day:day.day,type:day.type}));
    return {...bill,view:{salary:store.salary,startDay:store.start,rest:store.rest,calendar}};
   },
@@ -96,31 +99,62 @@ Component({
    this.store=next;this.render();return true;
   },
   toast(title){wx.showToast({title,icon:'none'});},
-  bill(period){return this.store.saved[period]?.paid?this.store.saved[period]:Model.calculate({...this.store,holidays:this.holidays},period,this.data.today);},
+  payrollStore(){
+   return {...this.store,holidays:this.holidays};
+  },
+  bill(period){
+   const saved=this.store.saved[period];
+   return saved?.paid?saved:Model.calculate(this.payrollStore(),period,this.data.today);
+  },
+  historyBills(activePeriod,today){
+   const {saved,since,days,extras}=this.store;
+   const records=Object.fromEntries(Object.entries(saved).filter(([,bill])=>bill.end<today));
+   const firstDay=[joinedDate(this.data.joined),since,...Object.keys(days)].filter(Boolean).sort()[0];
+   const firstPeriod=firstDay?Model.periodFor(firstDay,this.store.start):activePeriod;
+   const periods=new Set(Object.keys(extras).filter(period=>period<activePeriod));
+   for(let period=firstPeriod;period<activePeriod;period=Model.monthKey(period,1))periods.add(period);
+   for(const period of periods){
+    const record=records[period];
+    if(record&&(record.paid||record.cutoff===record.end))continue;
+    const bill=this.bill(period);
+    if(bill.end<today)records[period]=bill;
+   }
+   return records;
+  },
   render(){
    const {period,today,year}=this.data;
    const reader=this.data.reader,issued=this._issued||{},store=this.store;
-   const hasBill=!reader||!!issued[period],bill=reader&&issued[period]?issued[period]:this.bill(period);
-   const records=reader?issued:store.saved;
+   const activePeriod=Model.periodFor(today,store.start);
+   const current=reader?Object.values(issued).find(record=>record.start<=today&&record.end>=today):this.bill(activePeriod);
+   const bill=current||this.bill(activePeriod);
+   const hasBill=!!current;
+   const records=reader?Object.fromEntries(Object.entries(issued).filter(([,record])=>record.end<today)):this.historyBills(activePeriod,today);
+   this._history=records;
    const years=[...new Set([today.slice(0,4),...Object.keys(records).map(k=>k.slice(0,4))])].sort().reverse();
    const history=Object.values(records).filter(b=>b.period.startsWith(year)).sort((a,b)=>b.period.localeCompare(a.period)).map(b=>({...display(b),month:Number(b.period.slice(5))+' 月'}));
-   const month=Number(period.slice(5));
-   const reminder=period===today.slice(0,7)&&Number(today.slice(8))+1===Math.min(store.payday,new Date(Date.UTC(Number(period.slice(0,4)),month,0)).getUTCDate())&&!bill.paid;
-   const view=reader?bill.view:undefined;
+   const month=Number(period.slice(5)),todayMonth=Number(today.slice(5));
+   const reminder=Number(today.slice(8))+1===Math.min(store.payday,new Date(Date.UTC(Number(today.slice(0,4)),todayMonth,0)).getUTCDate())&&!bill.paid;
+   const view=reader?current?.view:undefined;
    const colors=new Map(types.map(t=>[t.id,t.color]));
-   const marked=new Map((view?.calendar||[]).map(day=>[day.day,day.type]));
-   const days=Model.calendar({...store,holidays:this.holidays},period,today);
-   this.setData({hasBill,bill:display(bill),calendar:reader?days.map(day=>({...day,color:colors.get(marked.get(day.day))||''})):days,monthTitle:historyMonthLabel(Number(period.slice(0,4)),month-1,this.data.lang),
+   const marked=new Map((issued[period]?.view?.calendar||[]).map(day=>[day.day,day.type]));
+   const days=Model.calendar(this.payrollStore(),period,today);
+   this.setData({hasBill,payBasis:store.payBasis,bill:display(bill),calendar:reader?days.map(day=>({...day,color:colors.get(marked.get(day.day))||''})):days,monthTitle:historyMonthLabel(Number(period.slice(0,4)),month-1,this.data.lang),
     salary:reader&&!view?'—':money(view?.salary??store.salary),
     cycle:reader?bill.start+' – '+bill.end:(store.start===1?'每月 1 日至月底':store.start+' 日至次月 '+(store.start-1)+' 日'),
     payday:'每月 '+(reader?bill.payday:store.payday)+' 日',rest:(reader?(view?.rest||[]):store.rest).map(n=>'週'+weekdays[(n+6)%7]).join('、')||'—',
-    cutoff:bill.cutoff<bill.start?'尚未開始':'截至'+shortDate(bill.cutoff),years,yearIndex:Math.max(0,years.indexOf(year)),history,reminder:!reader&&reminder});
+    cutoff:shortDate(bill.start)+' – '+shortDate(bill.cutoff),years,yearIndex:Math.max(0,years.indexOf(year)),history,reminder:!reader&&reminder});
+  },
+  changePayBasis(e){
+   const mode=dataset(e).basis;
+   if(this.data.reader||!['fixed30','actual'].includes(mode)||mode===this.store.payBasis)return;
+   const paid=this.data.bill.paid;
+   if(this.commit({...this.store,payBasis:mode})&&paid)this.toast('已發薪工資單保留原計算結果');
   },
   stepMonth(e){this.changeMonth(Model.monthKey(this.data.period,Number(dataset(e).step)));},
   todayMonth(){this.changeMonth(this.data.today.slice(0,7));},
   firstTouch(e){this._touch=e.changedTouches[0];},
   lastTouch(e){const t=this._touch,n=e.changedTouches[0];this._touch=null;if(t&&n&&Math.abs(n.clientX-t.clientX)>60&&Math.abs(n.clientY-t.clientY)<40)this.changeMonth(Model.monthKey(this.data.period,n.clientX<t.clientX?1:-1));},
-  changeMonth(period){this.setData({period,selected:'',extra:null});this.render();},
+  changeMonth(period){this.setData({period,selected:''});this.render();},
   chooseDate(e){
    if(this.data.reader)return;
    const key=dataset(e).date;
@@ -143,11 +177,11 @@ Component({
   },
   edit(e){
    if(this.data.reader)return;
-   const field=dataset(e).field,store=this.store;
+   const {field,period}=dataset(e),store=this.store;
    const titles={salary:'基礎月薪',start:'計薪週期',payday:'發薪日期',rest:'休息日',status:'發薪狀態'};
    this.setData({selected:'',editor:{field,title:titles[field],input:field==='salary'?String(store.salary/100):String(store[field]??''),
     restChoices:restOptions.map(n=>({id:n,label:'星期'+weekdays[(n+6)%7],checked:store.rest.includes(n)})),
-    rest:store.rest,paid:!!this.data.bill.paid}});
+    rest:store.rest,period,paid:!!(period?this._history[period]?.paid:this.data.bill.paid)}});
   },
   editRate(e){
    if(this.data.reader)return;
@@ -168,11 +202,14 @@ Component({
   confirmEditor(){
    const edit=this.data.editor,store=this.store,{field}=edit;
    const next={...store};
+   let updatedBill;
    if(field==='status'){
-    const bill=this.bill(this.data.period);
+    const bill=edit.period?this._history[edit.period]:this.bill(this.data.bill.period);
+    if(!bill)return;
     if(edit.paid&&bill.pending)return this.toast('請先確認病假薪酬');
-    if(edit.paid&&!store.since)return this.toast('請先設定月薪或記錄工作類型');
-    next.saved={...store.saved,[bill.period]:this.statementFor({...bill,paid:edit.paid})};
+    if(edit.paid&&!bill.rows.some(row=>row.count))return this.toast('暫無計薪日數');
+    updatedBill=this.statementFor({...bill,paid:edit.paid});
+    next.saved={...store.saved,[bill.period]:updatedBill};
    }else if(field==='rate'){
     const raw=edit[edit.mode],number=Number(raw),fixed=edit.mode==='amount';
     if(raw===''||!Number.isFinite(number)||number<0||number>(fixed?999999:20))return this.toast('請輸入有效數值');
@@ -188,7 +225,7 @@ Component({
     this.closeEditor();
     if(field==='status'){
      const scopedKey=this.key;
-     call('publishPayrollStatement',{householdId:this.data.house,helperId:this.data.helper,bill:next.saved[this.data.period]})
+     call('publishPayrollStatement',{householdId:this.data.house,helperId:this.data.helper,bill:updatedBill})
       .catch(()=>{if(this._ready&&this.key===scopedKey)this.toast('本機已更新，未能同步給佣工，請重試');});
     }
    }
@@ -197,7 +234,7 @@ Component({
   closeExtra(){this.setData({extra:null});},
   inputExtra(e){this.setData({['extra.'+dataset(e).field]:value(e)});},
   confirmExtra(){
-   const {period,extra,bill}=this.data;
+   const {extra,bill}=this.data,{period}=bill;
    if(!extra||bill.paid)return;
    const label=extra.label.trim(),amount=Number(extra.amount);
    if(!label||!Number.isFinite(amount)||amount<=0||amount>999999)return this.toast('請填寫說明和有效金額');
@@ -206,60 +243,62 @@ Component({
    if(this.commit({...this.store,extras:{...this.store.extras,[period]:extras}}))this.closeExtra();
   },
   deleteExtra(e){
-   const {period,bill}=this.data;if(bill.paid)return;
+   const {bill}=this.data,{period}=bill;if(bill.paid)return;
    const extras=(this.store.extras[period]||[]).filter(row=>row.id!==dataset(e).id);
    this.commit({...this.store,extras:{...this.store.extras,[period]:extras}});
   },
   toggleHistory(){this.setData({historyOpen:!this.data.historyOpen});},
   pickYear(e){this.setData({year:this.data.years[Number(value(e))],historyOpen:true,openMonth:''});this.render();},
   toggleHistoryMonth(e){const period=dataset(e).period;this.setData({openMonth:this.data.openMonth===period?'':period});},
+  async prepareShare(period){
+   if(this.data.reader||!this._ready||!this.key)throw Error('工資單暫未就緒');
+   const chosen=period?this._history[period]:this.bill(this.data.bill.period);
+   if(!chosen)throw Error('找不到工資單');
+   const bill=this.statementFor(chosen);
+   const {house,helper}=this.data,key=this.key;
+   const signature=JSON.stringify([key,bill]);
+   const cached=this._lastShare;
+   const cover=new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve(null),1000);
+    Image.draw(bill,true,this).then(resolve,()=>resolve(null)).finally(()=>clearTimeout(timer));
+   });
+   let link=cached?.signature===signature?cached:null;
+   if(!link||link.expiresAt<=Date.now()+60000){
+    link={signature,expiresAt:Infinity};
+    link.promise=call('createPayrollShare',{householdId:house,helperId:helper,bill}).then(result=>{
+     if(!/^[a-f0-9]{36}$/.test(result.token||'')||!(result.expiresAt>Date.now()))throw Error('無法生成工資單連結');
+     link.expiresAt=result.expiresAt;
+     return result.token;
+    }).catch(error=>{
+     if(this._lastShare===link)this._lastShare=null;
+     throw error;
+    });
+    this._lastShare=link;
+   }
+   const [token,imageUrl]=await Promise.all([link.promise,cover]);
+   if(!this._ready||this.key!==key)throw Error('工資單已切換');
+   return {title:bill.period+' 工資單 · HK$ '+money(bill.total)+'｜點擊查看詳情',
+    path:'/pages/payroll-shared/index?token='+encodeURIComponent(token),imageUrl:imageUrl||'/assets/share/app-warm.jpg'};
+  },
   async openImage(e,retryBill){
    if(this.data.busy)return;
-   const {period,mode}=dataset(e),share=mode==='share',generation=++this._generation;
-   const target=period||this.data.period;
-   if(this.data.reader&&share)return;
-   const chosen=retryBill||(this.data.reader?this._issued?.[target]:(this.store.saved[target]&&period?this.store.saved[target]:this.bill(target)));
+   const {period}=dataset(e),generation=++this._generation;
+   const target=period||this.data.bill.period;
+   const chosen=retryBill||(this.data.reader?this._issued?.[target]:(period?this._history[target]:this.bill(target)));
    if(!chosen)return;
    const bill=this.data.reader?chosen:this.statementFor(chosen);
-   const {house,helper}=this.data;
    const stillHere=()=>this._ready&&this._generation===generation;
-   this.setData({busy:true,selected:''});
-   if(!share){
-    const screen=wx.getWindowInfo?.()||wx.getSystemInfoSync?.()||{windowWidth:375,windowHeight:667};
-    const bodyLimit=Math.max(160,Math.floor(screen.windowHeight*750/screen.windowWidth*.85-240));
-    const image=Image.dimensions(bill);
-    const imageHeight=Math.ceil(image.height*600/image.width);
-    this.setData({preview:{image:'',period:bill.period,bill,imageHeight,bodyLimit},previewError:'',albumSettings:false});
-   }
+   const screen=wx.getWindowInfo?.()||wx.getSystemInfoSync?.()||{windowWidth:375,windowHeight:667};
+   const bodyLimit=Math.max(160,Math.floor(screen.windowHeight*750/screen.windowWidth*.85-240));
+   const image=Image.dimensions(bill);
+   const imageHeight=Math.ceil(image.height*600/image.width);
+   this.setData({busy:true,selected:'',preview:{image:'',period:bill.period,bill,imageHeight,bodyLimit},previewError:'',albumSettings:false});
    try{
-    if(!share){
-     const image=await Image.draw(bill,false,this);
-     if(stillHere())this.setData({'preview.image':image});
-     return;
-    }
-    const cover=Image.draw(bill,true,this).catch(()=>null);
-    const signature=JSON.stringify([house,helper,this.data.actor,this.data.joined,bill]);
-    const cached=this._lastShare;
-    const result=cached?.signature===signature&&cached.expiresAt>Date.now()+60000?
-     cached:await call('createPayrollShare',{householdId:house,helperId:helper,bill});
-    if(!stillHere())return;
-    if(!/^[a-f0-9]{36}$/.test(result.token||''))throw Error('無法生成工資單連結');
-    this._lastShare={signature,token:result.token,expiresAt:result.expiresAt};
-    const image=await cover;
-    if(!stillHere())return;
-    this.triggerEvent('shareprepare',{title:bill.period+' 工資單 · HK$ '+money(bill.total)+'｜點擊查看詳情',
-     imageUrl:image,period:bill.period,amount:money(bill.total),expiresAt:result.expiresAt,
-     path:'/pages/payroll-shared/index?token='+encodeURIComponent(result.token)});
-   }catch(error){
-    if(!stillHere())return;
-    if(!share){this.setData({previewError:'未能生成圖片，請點擊重新生成。'});return;}
-    if(['PAYROLL_SHARE_SETUP_REQUIRED','PAYROLL_SHARE_FORBIDDEN','PAYROLL_SHARE_INVALID','PAYROLL_SHARE_RETRY'].includes(error.code))this.toast(error.message);
-    else{
-     console.warn('payroll preview failed',String(error?.errCode||error?.code||error?.errMsg||'unknown').slice(0,100));
-     this.toast(share?'未能準備轉發，請重試':'未能生成圖片，請重試');
-    }
-   }
-   finally{if(stillHere())this.setData({busy:false});}
+    const image=await Image.draw(bill,false,this);
+    if(stillHere())this.setData({'preview.image':image});
+   }catch(_){
+    if(stillHere())this.setData({previewError:'未能生成圖片，請點擊重新生成。'});
+   }finally{if(stillHere())this.setData({busy:false});}
   },
   async confirmSave(){
    const {preview,busy}=this.data;if(!preview?.image||busy)return;

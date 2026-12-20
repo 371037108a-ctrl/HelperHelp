@@ -31,23 +31,45 @@ function paint(canvas,bill,cover,width,height){
  function dot(color,y){
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(44,y-9,5,0,2*Math.PI);ctx.fill();
  }
- const total='HK$ '+money(bill.total);
+ function tag(label,x,y,{size=26,fill='#e8f0e4',ink='#42634a',right=false}={}){
+  ctx.font='bold '+size+'px sans-serif';
+  const w=Math.ceil(ctx.measureText(label).width)+30;
+  const h=size+16, left=right?x-w:x;
+  box(left,y-h,w,h,h/2,fill);
+  text(label,left+15,y-11,size,{bold:true,color:ink});
+ }
+ function totalAt(x,y,numberSize,room){
+  const amount=money(bill.total),currency='HK$';
+  const unitSize=Math.round(numberSize*.59),gap=9;
+  ctx.font='bold '+unitSize+'px sans-serif';
+  const unitWidth=ctx.measureText(currency).width;
+  ctx.font='bold '+numberSize+'px sans-serif';
+  while(numberSize>22&&ctx.measureText(amount).width>room-unitWidth-gap){
+   numberSize--;
+   ctx.font='bold '+numberSize+'px sans-serif';
+  }
+  const amountWidth=ctx.measureText(amount).width;
+  text(currency,x-amountWidth-gap,y,unitSize,{bold:true,right:true});
+  text(amount,x,y,numberSize,{bold:true,right:true});
+ }
  box(0,0,width,height,0,'#f4f7f2');
  box(12,12,width-24,height-24,20,'#fff');
  box(24,24,width-48,cover?108:132,16,'#edf5e6');
  text('HelperHelp · '+bill.period,44,63,26,{bold:true,color:'#506c4a'});
  text('工資單',44,cover?112:129,cover?39:55,{bold:true});
- if(!cover)text(bill.paid?'已發薪':'未發薪',width-44,125,29,{bold:true,right:true});
+ if(!cover)tag(bill.paid?'已發薪':'未發薪',width-44,135,{
+  fill:bill.paid?'#e3f2df':'#f8ead0',ink:bill.paid?'#23633d':'#775220',right:true
+ });
  box(24,174,width-48,cover?122:98,16,'#bffa3c');
  if(cover){
   text('薪酬合計',45,212,24,{bold:true});
-  text(total,width-45,274,52,{bold:true,right:true,room:width-90});
+  totalAt(width-45,274,52,width-90);
   text('點擊查看工資單詳情  ›',44,349,25,{bold:true,color:'#506c4a'});
   return;
  }
  text('薪酬合計',47,235,31,{bold:true});
- text(total,width-47,238,55,{bold:true,right:true,room:width-244});
- text('計薪週期',44,316,27,{bold:true});
+ totalAt(width-47,238,55,width-244);
+ tag('計薪週期',44,328);
  text(bill.start+' – '+bill.end,width-44,316,25,{right:true,room:width-204});
  bill.rows.forEach((row,i)=>{
   const y=DETAILS_Y+i*ROW_HEIGHT;

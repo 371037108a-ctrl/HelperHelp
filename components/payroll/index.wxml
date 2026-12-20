@@ -32,9 +32,15 @@
   </view>
  </view>
  <view class="payroll-panel">
-  <view class="payroll-title">工資單</view>
+  <view class="payroll-panel-head">
+   <view class="payroll-title">工資單</view>
+   <view wx:if="{{!reader}}" class="payroll-basis" aria-label="日薪計算方式">
+    <button data-basis="fixed30" bindtap="changePayBasis" class="{{payBasis === 'fixed30' ? 'active' : ''}}" aria-pressed="{{payBasis === 'fixed30'}}">30 天計薪</button>
+    <button data-basis="actual" bindtap="changePayBasis" class="{{payBasis === 'actual' ? 'active' : ''}}" aria-pressed="{{payBasis === 'actual'}}">按月實際天數計薪</button>
+   </view>
+  </view>
   <view wx:if="{{hasBill}}" class="payroll-paper">
-   <view class="payroll-heading"><view class="payroll-heading-copy"><text class="payroll-heading-title">本月發薪情況</text><text class="payroll-asof">（{{cutoff}}）</text></view><button data-field="status" bindtap="edit" class="payroll-status {{bill.paid ? 'paid' : ''}}">{{bill.paid ? '已發薪' : '未發薪'}}</button></view>
+   <view class="payroll-heading"><view class="payroll-heading-copy"><text class="payroll-heading-title">本期發薪情況</text><text class="payroll-asof">（{{cutoff}}）</text></view><button data-field="status" bindtap="edit" class="payroll-status {{bill.paid ? 'paid' : ''}}">{{bill.paid ? '已發薪' : '未發薪'}}</button></view>
    <template is="payrollRows" data="{{statement:bill,editable:!reader && !bill.paid}}"/>
    <view wx:if="{{!reader && !bill.paid}}" class="payroll-extra">
     <button wx:if="{{!extra}}" bindtap="openExtra" class="payroll-secondary">＋ 補充</button>
@@ -43,8 +49,8 @@
    <view class="payroll-total"><text>合計</text><text class="payroll-number">HK$ {{bill.amount}}</text></view>
    <view wx:if="{{bill.pending}}" class="payroll-hint">病假薪酬待確認，暫未計入合計。</view>
   </view>
-  <view wx:if="{{!hasBill}}" class="payroll-paper payroll-hint">{{statementLoading ? '正在載入工資單…' : (statementError || '本月暫無雇主提供的工資單')}}</view>
-  <view wx:if="{{hasBill}}" class="payroll-actions {{reader ? 'reader-actions' : ''}}"><button class="payroll-secondary" data-mode="save" bindtap="openImage" disabled="{{busy}}">保存工資單</button><button wx:if="{{!reader}}" class="payroll-primary" data-mode="share" bindtap="openImage" disabled="{{busy}}">轉發工資單</button></view>
+  <view wx:if="{{!hasBill}}" class="payroll-paper payroll-hint">{{statementLoading ? '正在載入工資單…' : (statementError || '本期暫無雇主提供的工資單')}}</view>
+  <view wx:if="{{hasBill}}" class="payroll-actions {{reader ? 'reader-actions' : ''}}"><button class="payroll-secondary" data-mode="save" bindtap="openImage" disabled="{{busy}}">保存工資單</button><button wx:if="{{!reader}}" class="payroll-primary" open-type="share" data-payroll-share="{{true}}" disabled="{{busy}}">轉發工資單</button></view>
   <button wx:if="{{reminder}}" class="payroll-secondary payroll-reminder" bindtap="openImage">明天發薪 · 查看工資單</button>
   <view class="payroll-paper payroll-history">
    <view class="payroll-history-head"><button bindtap="toggleHistory" aria-expanded="{{historyOpen}}">歷史發薪　{{historyOpen ? '⌃' : '⌄'}}</button><picker range="{{years}}" value="{{yearIndex}}" bindchange="pickYear" aria-label="歷史發薪年份"><view class="payroll-year">{{year}} 年　⌄</view></picker></view>
@@ -52,7 +58,7 @@
     <view wx:if="{{!history.length}}" class="payroll-hint">本年暫無工資單</view>
     <view wx:for="{{history}}" wx:key="period" class="payroll-history-month">
      <button class="payroll-history-row" data-period="{{item.period}}" bindtap="toggleHistoryMonth" aria-expanded="{{openMonth === item.period}}"><view>{{item.month}} <text class="payroll-status {{item.paid ? 'paid' : ''}}">{{item.paid ? '已發薪' : '未發薪'}}</text></view><view>HK$ {{item.amount}}　{{openMonth === item.period ? '⌃' : '⌄'}}</view></button>
-     <block wx:if="{{openMonth === item.period}}"><template is="payrollRows" data="{{statement:item,editable:false}}"/><view class="payroll-actions {{reader ? 'reader-actions' : ''}}"><button class="payroll-secondary" data-period="{{item.period}}" data-mode="save" bindtap="openImage" disabled="{{busy}}">保存工資單</button><button wx:if="{{!reader}}" class="payroll-primary" data-period="{{item.period}}" data-mode="share" bindtap="openImage" disabled="{{busy}}">轉發工資單</button></view></block>
+     <block wx:if="{{openMonth === item.period}}"><view class="payroll-heading payroll-history-detail"><text class="payroll-asof">{{item.start}} – {{item.end}}</text><button wx:if="{{!reader}}" class="payroll-status {{item.paid ? 'paid' : ''}}" data-field="status" data-period="{{item.period}}" bindtap="edit">發薪狀態</button></view><template is="payrollRows" data="{{statement:item,editable:false}}"/><view class="payroll-actions {{reader ? 'reader-actions' : ''}}"><button class="payroll-secondary" data-period="{{item.period}}" data-mode="save" bindtap="openImage" disabled="{{busy}}">保存工資單</button><button wx:if="{{!reader}}" class="payroll-primary" data-payroll-period="{{item.period}}" open-type="share" data-payroll-share="{{true}}" disabled="{{busy}}">轉發工資單</button></view></block>
     </view>
    </block>
   </view>

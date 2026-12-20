@@ -20,7 +20,6 @@ const Recurrence=require('../../../services/task-recurrence');
 const repeats=Recurrence.options;
 Page(PairingCloud.wrap(HandbookUI.wrap({
  switchHistoryMode(event){
-  this.clearPayrollCard();
   this.setData({payrollMode:event.currentTarget.dataset.payroll==='payroll'});
  },
  async refreshHistorySurface(event){
@@ -28,17 +27,22 @@ Page(PairingCloud.wrap(HandbookUI.wrap({
   const payroll=this.data.route==='summary'&&this.data.payrollMode?this.selectComponent('#payroll-view'):null;
   await Promise.all([this.refreshOnPull(event),payroll?.refreshAfterPull()]);
  },
- preparePayrollCard(event){
-  if(this.data.route!=='summary'||!this.data.payrollMode)return;
-  const {title,imageUrl,path,period,amount,expiresAt}=event.detail;
-  const {payrollHouse:house,payrollHelper:helper,payrollActor:actor}=this.data;
-  if(!house||!helper||!actor||!title||!path)return;
-  this._payrollCard={title,imageUrl,path,house,helper,actor,expiresAt};
-  this.setData({payrollSharePreview:{imageUrl,period,amount,house,helper,actor}});
- },
- clearPayrollCard(){
-  this._payrollCard=null;
-  if(this.data.payrollSharePreview)this.setData({payrollSharePreview:null});
+ sharePayroll(period){
+  const fallback={...TaskShare.appCard(),title:'工資單未能載入，請返回重試',path:'/pages/payroll-shared/index'};
+  const payroll=this.data.route==='summary'&&this.data.payrollMode?this.selectComponent('#payroll-view'):null;
+  if(!payroll)return fallback;
+  const scope=()=>[this.data.payrollHouse,this.data.payrollHelper,this.data.payrollActor,this.data.payrollJoined].join('|');
+  const original=scope();
+  const current=()=>this.data.route==='summary'&&this.data.payrollMode&&scope()===original;
+  const promise=new Promise(resolve=>{
+   // WeChat falls back to the synchronous card after three seconds.
+   const timer=setTimeout(()=>resolve(fallback),2600);
+   payroll.prepareShare(period).then(card=>resolve(current()?card:fallback),error=>{
+    if(current())wx.showToast({title:error?.message&&String(error.code||'').startsWith('PAYROLL_SHARE_')?error.message:'未能準備工資單，請重試',icon:'none'});
+    resolve(fallback);
+   }).finally(()=>clearTimeout(timer));
+  });
+  return {...fallback,promise};
  },
 
 
@@ -786,15 +790,7 @@ guideToggle(e){if(e.currentTarget.dataset.id==="hire"){const key=this.contractPh
  onShareAppMessage(event){
  if(event?.from!=='button')return TaskShare.appCard();
  const dataset=event.target?.dataset;
- if(dataset?.payrollShare){
-  const card=this._payrollCard;
-  if(this.data.route==='summary'&&this.data.payrollMode&&card&&(!card.expiresAt||card.expiresAt>Date.now())&&
-     card.house===this.data.payrollHouse&&card.helper===this.data.payrollHelper&&card.actor===this.data.payrollActor){
-   return {title:card.title,path:card.path,...(card.imageUrl?{imageUrl:card.imageUrl}:{})};
-  }
-  this.clearPayrollCard();
-  return {title:'工資單連結已失效',path:'/pages/payroll-shared/index'};
- }
+ if(dataset?.payrollShare)return this.sharePayroll(dataset.payrollPeriod);
  if(dataset?.appShare==='trial'&&this.data.familyTrialCodeOpen&&this.data.familyTrialToken)return {...TaskShare.appCard(),title:'邀請你試用 HelperHelp',imageUrl:this.data.familyTrialCode,path:'/pages/entry/index?trialRef='+encodeURIComponent(this.data.familyTrialToken)};
  if(dataset?.appShare==='friends')return TaskShare.appCard();
  if(dataset?.inviteShare){
